@@ -115,6 +115,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
         net_rx_rate[nd.interface] = rx;
         net_tx_rate[nd.interface] = tx;
         net_link[nd.interface]    = link_speed(nd.interface);
+        if (!counts_in_totals(nd.interface, cur_net)) continue;
         rx_now += rx;
         tx_now += tx;
     }

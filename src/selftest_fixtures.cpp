@@ -169,6 +169,11 @@ Result check_fixture_network() {
         return fail("net_rate_bytes(tx): expected 400 B/s, got " + std::to_string(tx_rate));
     if (fmt_link(100) != "100M" || fmt_link(2500) != "2.5G" || fmt_link(-1) != "-")
         return fail("fmt_link: wrong text");
+    std::vector<netdev> both(2);
+    both[0].interface = "eth0";
+    both[1].interface = "wg0";
+    if (counts_in_totals("wg0", both) || !counts_in_totals("eth0", both))
+        return fail("counts_in_totals: a tunnel must not be summed with its carrier");
     return ok();
 }
 

@@ -40,6 +40,7 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
     for (const auto& nd : cur_net) {
         if (is_hidden_iface(nd.interface)) continue;
         has_iface = true;
+        if (!counts_in_totals(nd.interface, cur_net)) continue;
         total_rx += nd.rx_bytes;
         total_tx += nd.tx_bytes;
     }

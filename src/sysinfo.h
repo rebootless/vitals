@@ -37,6 +37,11 @@ std::vector<Mount>       collect_mounts();
 int         link_speed(const std::string& iface, const std::string& root = "/sys/class/net");
 std::string fmt_link(int mbps);
 
+// tunnel traffic also crosses a physical link, so it is listed but not summed
+bool is_tunnel_iface(const std::string& name);
+// false for tunnels, unless nothing else is there to carry the totals
+bool counts_in_totals(const std::string& name, const std::vector<netdev>& all);
+
 bool is_virtual_disk(const std::string& dev);
 
 // {high, crit} from the sensor's own max/crit; {-1, -1} when it reports none

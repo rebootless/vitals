@@ -170,6 +170,20 @@ std::string fmt_link(int mbps) {
     return ss.str();
 }
 
+bool is_tunnel_iface(const std::string& name) {
+    for (const char* p : {"tun", "wg", "tailscale", "zt", "ppp", "nordlynx", "proton"})
+        if (str_starts(name, p)) return true;
+    return false;
+}
+
+bool counts_in_totals(const std::string& name, const std::vector<netdev>& all) {
+    if (is_hidden_iface(name)) return false;
+    if (!is_tunnel_iface(name)) return true;
+    return std::none_of(all.begin(), all.end(), [](const netdev& nd) {
+        return !is_hidden_iface(nd.interface) && !is_tunnel_iface(nd.interface);
+    });
+}
+
 bool is_virtual_disk(const std::string& dev) {
     static const char* const prefixes[] = {"dm-", "loop", "sr", "ram", "zram", "md", "nbd", "zd"};
     for (const char* p : prefixes)
