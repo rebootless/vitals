@@ -11,6 +11,14 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     const PairCols cols{13, 15, 31, true, false};
     int row = iy;
 
+    if (row + 2 < iy + ih) {
+        nc_set(n, theme().LABEL);
+        ncplane_putstr_yx(n, row, ix, "History:");
+        draw_history_pair(n, row + 1, ix, iw, 5, "Write", "Read", G.disk_wr_hist, G.disk_rd_hist);
+        row += 3;
+    }
+    if (row < iy + ih) { draw_sep(n, row, ix, iw); row++; }
+
     const auto& fs = G.root_fs;
     const bool has_fs = fs.total_bytes > 0;
     if (row < iy + ih) {
@@ -78,13 +86,5 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
         const DiskTotals tot = disk_totals(cur_disk);
         disk_line("Total", tot.any ? fmt_bytes(tot.write_bytes) : "N/A",
                            tot.any ? fmt_bytes(tot.read_bytes)  : "N/A");
-    }
-
-    if (row + 1 < iy + ih) { draw_sep(n, row, ix, iw); row++; }
-
-    if (row + 2 < iy + ih) {
-        nc_set(n, theme().LABEL);
-        ncplane_putstr_yx(n, row, ix, "History:");
-        draw_history_pair(n, row + 1, ix, iw, 5, "Write", "Read", G.disk_wr_hist, G.disk_rd_hist);
     }
 }

@@ -27,6 +27,14 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
         row++;
     };
 
+    if (row + 2 < iy + ih) {
+        nc_set(n, theme().LABEL);
+        ncplane_putstr_yx(n, row, ix, "History:");
+        draw_history_pair(n, row + 1, ix, iw, 2, "RX", "TX", G.net_rx_hist, G.net_tx_hist);
+        row += 3;
+    }
+    sep(0);
+
     ull total_rx = 0, total_tx = 0;
     bool has_iface = false;
     for (const auto& nd : cur_net) {
@@ -57,12 +65,4 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
     header("Throughput");
     line("Total", fmt_bytes(total_rx), fmt_bytes(total_tx));
     line("Peak",  fmt_net_rate(G.peak_rx), fmt_net_rate(G.peak_tx));
-
-    sep(1);
-
-    if (row + 2 < iy + ih) {
-        nc_set(n, theme().LABEL);
-        ncplane_putstr_yx(n, row, ix, "History:");
-        draw_history_pair(n, row + 1, ix, iw, 2, "RX", "TX", G.net_rx_hist, G.net_tx_hist);
-    }
 }
