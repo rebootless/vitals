@@ -21,7 +21,8 @@ struct ProcInfo {
     ull         rss_kib;
 };
 
-constexpr int PROC_TOP = 5;
+constexpr int PROC_TOP = 5;   // rows the panel always asks for
+constexpr int PROC_MAX = 128; // kept for when it grows
 
 using ProcMap = std::map<int, ProcStat>;
 

@@ -27,6 +27,10 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
                    const std::map<std::string, double>& rd_rates,
                    const std::map<std::string, double>& wr_rates);
 
+// box height that shows everything the panel has
+int network_height(const std::vector<netdev>& net);
+int storage_height(const std::vector<diskstats>& disks);
+
 void panel_thermal(ncplane* n, int y, int x, int h, int w,
                    const std::vector<thermal>&   zones,
                    const std::vector<HwmonChip>& hwmon,

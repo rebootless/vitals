@@ -1,5 +1,18 @@
 #include "panels.h"
 
+int storage_height(const std::vector<diskstats>& disks) {
+    int devices = 0;
+    for (const auto& ds : disks) {
+        if (is_virtual_disk(ds.device)) continue;
+        const std::string parent = parent_of(ds.device);
+        if (parent.empty() || std::any_of(disks.begin(), disks.end(),
+                [&](const diskstats& d) { return d.device == parent; }))
+            ++devices;
+    }
+    // box, history, Root, device header, Total and separators
+    return 12 + static_cast<int>(G.mounts.size()) + std::max(1, devices);
+}
+
 void panel_storage(ncplane* n, int y, int x, int h, int w,
                    const std::vector<diskstats>& cur_disk,
                    const std::map<std::string, double>& rd_rates,

@@ -100,7 +100,8 @@ void place_stack(Layout& L, const std::vector<PanelId>& stack, int y, int x, int
 
 }
 
-Layout compute_layout(int rows, int cols, const std::vector<GpuInfo>& gpus, const PanelFlags& visible) {
+Layout compute_layout(int rows, int cols, const std::vector<GpuInfo>& gpus, const PanelFlags& visible,
+                      int net_h, int storage_h) {
     Layout L;
     L.rows = rows;
     L.cols = cols;
@@ -142,6 +143,22 @@ Layout compute_layout(int rows, int cols, const std::vector<GpuInfo>& gpus, cons
         const std::vector<int> shares = split_floor(left, row_weights);
         for (size_t i = 0, k = 0; i < live.size(); ++i)
             if (live[i].fixed_h == 0) heights[i] = shares[k++];
+    }
+
+    // rows that Network and Storage would leave empty go to Processes
+    int proc_row = -1;
+    for (size_t i = 0; i < live.size(); ++i)
+        if (live[i].cells.front().panels.front() == P_PROCESSES) proc_row = static_cast<int>(i);
+    for (size_t i = 0; proc_row >= 0 && i < live.size(); ++i) {
+        int want = 0;
+        for (const Cell& c : live[i].cells) {
+            const PanelId id = c.panels.front();
+            if (id != P_NETWORK && id != P_STORAGE) { want = 0; break; }
+            want = std::max(want, id == P_NETWORK ? net_h : storage_h);
+        }
+        if (want == 0 || heights[i] <= want) continue;
+        heights[static_cast<size_t>(proc_row)] += heights[i] - want;
+        heights[i] = want;
     }
 
     int y = 1;

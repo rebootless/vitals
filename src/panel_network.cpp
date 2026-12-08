@@ -1,5 +1,12 @@
 #include "panels.h"
 
+int network_height(const std::vector<netdev>& net) {
+    const int ifaces = static_cast<int>(std::count_if(net.begin(), net.end(),
+        [](const netdev& nd) { return !is_hidden_iface(nd.interface); }));
+    // box, history, packets, throughput, separators and the Interfaces header
+    return 15 + std::max(1, ifaces);
+}
+
 void panel_network(ncplane* n, int y, int x, int h, int w,
                    const std::vector<netdev>& cur_net,
                    const std::map<std::string, double>& rx_rates,

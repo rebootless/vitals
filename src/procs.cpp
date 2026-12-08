@@ -55,7 +55,7 @@ std::vector<ProcInfo> top_procs(const ProcMap& prev, const ProcMap& cur, double 
             pct = 100.0 * static_cast<double>(p.ticks - it->second.ticks) / (dt * static_cast<double>(hz));
         all.push_back({pid, p.name, pct, p.rss_pages * static_cast<ull>(page_kib)});
     }
-    const size_t keep = std::min(all.size(), static_cast<size_t>(PROC_TOP));
+    const size_t keep = std::min(all.size(), static_cast<size_t>(PROC_MAX));
     std::partial_sort(all.begin(), all.begin() + static_cast<long>(keep), all.end(),
                       [](const ProcInfo& a, const ProcInfo& b) {
                           return a.cpu_pct != b.cpu_pct ? a.cpu_pct > b.cpu_pct : a.rss_kib > b.rss_kib;

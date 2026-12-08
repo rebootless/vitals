@@ -28,7 +28,8 @@ void render(notcurses* nc, ncplane* n) {
 
     draw_titlebar(n, cols);
 
-    const Layout L = compute_layout(rows, cols, gpus, panel_visibility(G.opt.panels, G.panel_avail));
+    const Layout L = compute_layout(rows, cols, gpus, panel_visibility(G.opt.panels, G.panel_avail),
+                                    network_height(s.net), storage_height(s.disk));
 
     if (const Rect& a = L.panel[P_CPU]; a.h > 0)
         panel_cpu(n, a.y, a.x, a.h, a.w, s.cpu_pct, s.freqs, s.core_pcts);
