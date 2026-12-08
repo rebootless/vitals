@@ -74,9 +74,17 @@ void panel_cpu(ncplane* n, int y, int x, int h, int w,
         // Divide the available width between columns
         const int slot = (iw - CORE_GROUP_GAP) / ncol;
 
-        for (int i = 0; i < num; ++i) {
+        // when they don't all fit, the last line says how many are left out
+        const int lines = std::max(0, iy + ih - 1 - row);
+        const bool cut  = (num + ncol - 1) / ncol > lines;
+        const int shown = cut ? std::max(0, lines - 1) * ncol : num;
+        if (cut && lines > 0) {
+            nc_set(n, theme().MUTED);
+            ncplane_printf_yx(n, row + lines - 1, ix, "+%d more cores", num - shown);
+        }
+
+        for (int i = 0; i < shown; ++i) {
             int r = row + (i / ncol);
-            if (r >= iy + ih - 1) break;
 
             int col = i % ncol;
 
@@ -135,7 +143,7 @@ void panel_cpu(ncplane* n, int y, int x, int h, int w,
             }
         }
 
-        row += (num + ncol - 1) / ncol;
+        row += std::min((num + ncol - 1) / ncol, lines);
     }
 
     // Footer: physical cores and logical threads
