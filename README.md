@@ -143,7 +143,7 @@ chmod +x setup.sh build.sh
 | Panel | Data source | Metrics |
 | ---- | ---- | ---- |
 | **CPU** | `/proc/stat`, `/sys/devices/system/cpu/cpu*/cpufreq/` | CPU usage, per-core activity, frequency, history |
-| **GPU** | `/sys/class/drm`, `/sys/class/hwmon`, `nvidia-smi` | GPU utilization, VRAM, temperature, power |
+| **GPU** | `/sys/class/drm`, `/sys/class/hwmon`, `nvidia-smi` | GPU utilization, VRAM, temperature |
 | **Memory** | `/proc/meminfo`, `/proc/pressure/` | RAM and swap usage, CPU/memory/IO pressure |
 | **Network** | `/proc/net/dev` | Per-interface RX/TX throughput, link speed, errors and drops |
 | **Storage** | `/proc/diskstats`, `statvfs()` | Usage of `/` and other disk mounts, disk I/O, busy % and latency |
