@@ -16,6 +16,10 @@ DiskRate disk_rate(ull prev_sectors_read,  ull cur_sectors_read,
 
 // bytes read/written since boot, summed over whole physical disks (partitions and virtual devices excluded)
 struct DiskTotals { ull read_bytes; ull write_bytes; bool any; };
+// busy: share of dt with IO in flight; await: mean ms per completed request
+struct DiskLoad { double busy_pct; double await_ms; };
+DiskLoad disk_load(const diskstats& prev, const diskstats& cur, double dt);
+
 DiskTotals disk_totals(const std::vector<diskstats>& disks);
 
 // IPv4 of the default-route interface, else of the first up, non-virtual one; "N/A" if none

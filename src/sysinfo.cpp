@@ -207,6 +207,18 @@ std::vector<Mount> collect_mounts() {
     return result;
 }
 
+DiskLoad disk_load(const diskstats& prev, const diskstats& cur, double dt) {
+    auto delta = [](ull a, ull b) { return b > a ? static_cast<double>(b - a) : 0.0; };
+    const double ios  = delta(prev.reads_completed, cur.reads_completed) +
+                        delta(prev.writes_completed, cur.writes_completed);
+    const double time = delta(prev.read_time_ms, cur.read_time_ms) +
+                        delta(prev.write_time_ms, cur.write_time_ms);
+    DiskLoad l{0.0, 0.0};
+    if (dt > 0.0) l.busy_pct = std::min(100.0, delta(prev.io_time_ms, cur.io_time_ms) / (dt * 10.0));
+    if (ios > 0.0) l.await_ms = time / ios;
+    return l;
+}
+
 DiskTotals disk_totals(const std::vector<diskstats>& disks) {
     DiskTotals t{0, 0, false};
     for (const auto& ds : disks) {

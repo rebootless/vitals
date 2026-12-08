@@ -132,6 +132,11 @@ Result check_fixture_storage() {
         return fail("disk_totals(read): expected 1536000 B, got " + std::to_string(t.read_bytes));
     if (t.write_bytes != 3584000ULL)
         return fail("disk_totals(write): expected 3584000 B, got " + std::to_string(t.write_bytes));
+    diskstats a{}, b{};
+    b.reads_completed = 30; b.writes_completed = 20; b.read_time_ms = 100; b.write_time_ms = 150; b.io_time_ms = 500;
+    const DiskLoad l = disk_load(a, b, 2.0);
+    if (std::abs(l.busy_pct - 25.0) > 0.01 || std::abs(l.await_ms - 5.0) > 0.01)
+        return fail("disk_load: expected 25% busy and 5 ms await");
     if (!mounts_ok()) return fail("mount_points_from: wrong mount list");
     return ok();
 }

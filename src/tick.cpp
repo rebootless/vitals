@@ -111,7 +111,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
     push_hist(G.net_tx_hist, tx_now);
 
     double disk_rd_now = 0.0, disk_wr_now = 0.0;
-    std::map<std::string, double> disk_rd_rate, disk_wr_rate;
+    std::map<std::string, double> disk_rd_rate, disk_wr_rate, disk_busy, disk_await;
     for (const auto& ds : cur_disk) {
         double rd = 0.0, wr = 0.0;
         for (const auto& p : G.prev_disk) {
@@ -120,6 +120,9 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
                                    p.sectors_written, ds.sectors_written, G.dt);
             rd = r.read_bytes_per_sec;
             wr = r.write_bytes_per_sec;
+            const DiskLoad l = disk_load(p, ds, G.dt);
+            disk_busy[ds.device]  = l.busy_pct;
+            disk_await[ds.device] = l.await_ms;
             break;
         }
         disk_rd_rate[ds.device] = rd;
@@ -145,6 +148,8 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
     G.last.net_tx    = std::move(net_tx_rate);
     G.last.disk_rd   = std::move(disk_rd_rate);
     G.last.disk_wr   = std::move(disk_wr_rate);
+    G.last.disk_busy  = std::move(disk_busy);
+    G.last.disk_await = std::move(disk_await);
 
     G.prev_cpu  = cur_cpu;
     G.prev_core = std::move(cur_core);
