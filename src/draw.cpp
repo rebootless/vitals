@@ -222,35 +222,49 @@ void draw_spark_bidir(ncplane* n, int y, int x, int w,
     draw_row(bot_hist, y + 1, bot_color, spark_ramp(true));
 }
 
-void draw_pair_header(ncplane* n, int y, int x, int w, const PairCols& c,
+namespace {
+
+// narrow panels pull both value columns left so they stay inside the frame
+PairCols fit_cols(PairCols c, int w) {
+    c.c3     = std::min(c.c3, std::max(0, w - 14));
+    c.c2     = std::min(c.c2, std::max(0, c.c3 - 13));
+    c.name_w = std::min(c.name_w, std::max(0, c.c2 - 1));
+    return c;
+}
+
+}
+
+void draw_pair_header(ncplane* n, int y, int x, int w, const PairCols& cols,
                       const char* name, const char* down, const char* up) {
+    const PairCols c = fit_cols(cols, w);
     nc_set(n, theme().LABEL);
-    ncplane_printf_yx(n, y, x, "%-*s", c.name_w, name);
+    ncplane_printf_yx(n, y, x, "%-*s", c.name_w, str_trunc(name, c.name_w).c_str());
     if (c.c2 < w) {
         nc_set(n, theme().DATA_A, c.down_bold ? NCSTYLE_BOLD : NCSTYLE_NONE);
-        ncplane_printf_yx(n, y, x + c.c2, "%-14s", down);
+        ncplane_putstr_yx(n, y, x + c.c2, str_trunc(down, w - c.c2).c_str());
     }
     if (c.c3 < w) {
         nc_set(n, theme().DATA_B, c.up_bold ? NCSTYLE_BOLD : NCSTYLE_NONE);
-        ncplane_printf_yx(n, y, x + c.c3, "%-14s", up);
+        ncplane_putstr_yx(n, y, x + c.c3, str_trunc(up, w - c.c3).c_str());
     }
 }
 
-void draw_pair_row(ncplane* n, int y, int x, int w, const PairCols& c,
+void draw_pair_row(ncplane* n, int y, int x, int w, const PairCols& cols,
                    const std::string& name, const std::string& down, const std::string& up) {
+    const PairCols c = fit_cols(cols, w);
     nc_set(n, theme().FG);
     ncplane_printf_yx(n, y, x, "%-*s", c.name_w, str_trunc(name, c.name_w).c_str());
     if (c.c2 < w) {
         nc_set(n, theme().DATA_A, c.down_bold ? NCSTYLE_BOLD : NCSTYLE_NONE);
         ncplane_printf_yx(n, y, x + c.c2, "%s ", glyph_down());
         nc_set(n, theme().FG);
-        ncplane_printf_yx(n, y, x + c.c2 + 2, "%-12s", str_trunc(down, 12).c_str());
+        ncplane_putstr_yx(n, y, x + c.c2 + 2, str_trunc(down, std::min(12, c.c3 - c.c2 - 2)).c_str());
     }
     if (c.c3 < w) {
         nc_set(n, theme().DATA_B, c.up_bold ? NCSTYLE_BOLD : NCSTYLE_NONE);
         ncplane_printf_yx(n, y, x + c.c3, "%s ", glyph_up());
         nc_set(n, theme().FG);
-        ncplane_printf_yx(n, y, x + c.c3 + 2, "%-12s", str_trunc(up, 12).c_str());
+        ncplane_putstr_yx(n, y, x + c.c3 + 2, str_trunc(up, std::min(12, w - c.c3 - 2)).c_str());
     }
 }
 
