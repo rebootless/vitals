@@ -77,7 +77,7 @@ std::vector<Line> build_lines() {
         l.selected = (G.settings_focus == F_PANELS && i == G.settings_panel_cursor);
         l.dim      = (mode == PanelMode::Off || no_data);
         char buf[48];
-        snprintf(buf, sizeof(buf), "%-8s %s%s", PANELS[i].label, mode_name(mode), no_data ? " (no data)" : "");
+        snprintf(buf, sizeof(buf), "%-9s %s%s", PANELS[i].label, mode_name(mode), no_data ? " (no data)" : "");
         l.text = buf;
         v.push_back(l);
     }

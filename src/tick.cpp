@@ -3,6 +3,7 @@
 #include "sysinfo.h"
 
 #include <chrono>
+#include <unistd.h>
 #include <map>
 #include <string>
 #include <vector>
@@ -21,6 +22,9 @@ void take_baseline() {
     sample("percpu",    [] { G.prev_core = parse_percpu();    });
     sample("netdev",    [] { G.prev_net  = parse_netdev();    });
     sample("diskstats", [] { G.prev_disk = parse_diskstats(); });
+    G.prev_procs.clear();
+    if (G.opt.panels[P_PROCESSES] != PanelMode::Off)
+        sample("processes", [] { G.prev_procs = read_procs(); });
     G.t_prev = Clock::now();
 }
 
@@ -62,7 +66,15 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
     sample("loadavg",   [&] { G.load     = parse_loadavg();   });
     if (!sample("statvfs", [&] { G.root_fs = parse_filesystemstat("/"); })) G.root_fs = {};
 
+    // the whole of /proc is walked only while the panel is enabled
+    ProcMap cur_procs;
+    if (G.opt.panels[P_PROCESSES] != PanelMode::Off)
+        sample("processes", [&] { cur_procs = read_procs(); });
+    G.procs      = top_procs(G.prev_procs, cur_procs, G.dt, sysconf(_SC_CLK_TCK), sysconf(_SC_PAGESIZE) / 1024);
+    G.prev_procs = std::move(cur_procs);
+
     G.panel_avail = panel_availability(G.mem, G.gpus, G.root_fs, cur_core, cur_net, cur_disk, therm, hwmon, G.fans);
+    G.panel_avail[P_PROCESSES] = !G.procs.empty();
 
     const std::string ip = get_local_ip();
     if (ip != G.local_ip) LOG_INFO("network", "local address: %s -> %s", G.local_ip.c_str(), ip.c_str());

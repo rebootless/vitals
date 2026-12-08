@@ -4,7 +4,7 @@
 #include <cstddef>
 #include <string_view>
 
-enum PanelId { P_CPU, P_GPU, P_MEMORY, P_NETWORK, P_STORAGE, P_THERMAL, P_FAN, PANEL_N };
+enum PanelId { P_CPU, P_GPU, P_MEMORY, P_NETWORK, P_STORAGE, P_THERMAL, P_FAN, P_PROCESSES, PANEL_N };
 
 struct PanelInfo {
     const char* key;   // config key suffix: panel_<key>
@@ -19,6 +19,7 @@ inline constexpr PanelInfo PANELS[PANEL_N] = {
     { "storage", "Storage" },
     { "thermal", "Thermal" },
     { "fan",     "Fans"    },
+    { "processes", "Processes" },
 };
 
 enum class PanelMode { On, Auto, Off }; // config values: true, auto, false

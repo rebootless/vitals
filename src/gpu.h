@@ -18,6 +18,9 @@ struct GpuInfo {
     double fan_pct        = -1.0; // NVIDIA only: percent of max speed, not RPM
 };
 
+// higher wins: discrete cards over integrated ones
+int gpu_rank(GpuVendor vendor, const std::string& pci_addr, double vram_bytes);
+
 GpuVendor gpu_vendor_from_id(const std::string& vendor_id);
 
 // at most one entry: the lowest-numbered /sys/class/drm/cardN

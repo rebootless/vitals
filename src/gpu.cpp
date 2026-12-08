@@ -397,6 +397,15 @@ GpuVendor gpu_vendor_from_id(const std::string& vendor_id) {
     return GpuVendor::Unknown;
 }
 
+// Intel's iGPU sits on PCI bus 00; AMD APUs only carve out a small VRAM
+int gpu_rank(GpuVendor vendor, const std::string& pci_addr, double vram_bytes) {
+    constexpr double APU_VRAM = 2.5 * 1024.0 * 1024.0 * 1024.0;
+    if (vendor == GpuVendor::Nvidia) return 3;
+    if (vendor == GpuVendor::AMD)    return vram_bytes > APU_VRAM ? 3 : 1;
+    if (vendor == GpuVendor::Intel)  return pci_addr.find(":00:") == std::string::npos ? 2 : 0;
+    return -1;
+}
+
 std::vector<GpuInfo> parse_gpus() {
     std::vector<GpuInfo> result;
 
@@ -426,6 +435,15 @@ std::vector<GpuInfo> parse_gpus() {
     }
     std::sort(candidates.begin(), candidates.end(),
              [](const Candidate& a, const Candidate& b) { return a.index < b.index; });
+    auto rank = [](const Candidate& c) {
+        return gpu_rank(gpu_vendor_from_id(c.vendor_id), read_symlink_basename(c.device_dir),
+                        read_double(c.device_dir + "/mem_info_vram_total"));
+    };
+    std::vector<std::pair<int, Candidate>> ranked;
+    for (const auto& c : candidates) ranked.emplace_back(rank(c), c);
+    std::stable_sort(ranked.begin(), ranked.end(),
+                     [](const auto& a, const auto& b) { return a.first > b.first; });
+    for (size_t i = 0; i < ranked.size(); ++i) candidates[i] = ranked[i].second;
 
     for (const auto& c : candidates) {
         const GpuVendor vendor = gpu_vendor_from_id(c.vendor_id);
@@ -444,7 +462,8 @@ std::vector<GpuInfo> parse_gpus() {
                 result.push_back(parse_nouveau(c.device_dir, c.name));
             } else {
                 auto nv = parse_nvidia_proprietary();
-                if (!nv.empty()) result.push_back(std::move(nv.front()));
+                if (nv.empty()) continue;
+                result.push_back(std::move(nv.front()));
             }
             break;
         }

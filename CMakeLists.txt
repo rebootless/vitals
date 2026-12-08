@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)  # notcurses requires 3.21
 
-project(vitals VERSION 1.4.5 LANGUAGES CXX)
+project(vitals VERSION 1.4.6 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
@@ -43,6 +43,8 @@ set(SOURCES
     src/panel_thermal.cpp
     src/panel_fan.cpp
     src/panel_gpu.cpp
+    src/procs.cpp
+    src/panel_processes.cpp
     src/panel_settings.cpp
     src/layout.cpp
     src/render.cpp

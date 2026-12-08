@@ -1,3 +1,4 @@
+#include "procs.h"
 #include "selftest_checks.h"
 
 #include "gpu.h"
@@ -76,6 +77,11 @@ Result check_fans() {
         for (size_t j = 0; j < i; ++j)
             if (fans[j].name == fans[i].name) return fail("duplicate fan name " + fans[i].name);
     }
+    return ok();
+}
+
+Result check_processes() {
+    if (read_procs().empty()) return fail("no readable /proc/PID/stat");
     return ok();
 }
 

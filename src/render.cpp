@@ -45,6 +45,9 @@ void render(notcurses* nc, ncplane* n) {
     if (const Rect& a = L.panel[P_FAN]; a.h > 0)
         panel_fan(n, a.y, a.x, a.h, a.w);
 
+    if (const Rect& a = L.panel[P_PROCESSES]; a.h > 0)
+        panel_processes(n, a.y, a.x, a.h, a.w);
+
     draw_footer(n, rows, cols);
 
     if (G.settings_open)

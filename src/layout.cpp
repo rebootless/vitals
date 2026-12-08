@@ -1,4 +1,5 @@
 #include "layout.h"
+#include "procs.h"
 
 #include <algorithm>
 #include <numeric>
@@ -15,6 +16,7 @@ struct Row  {
 
 constexpr int FAN_H   = 5; // box + 3 rows of fans
 constexpr int MEM_MIN = 5; // Memory keeps at least this much above Fans
+constexpr int PROC_H  = PROC_TOP + 3; // box + header
 
 using Template = std::vector<Row>;
 
@@ -23,12 +25,14 @@ const Template WIDE = {
     // so I just made panel_fan bigger
     { 3, { { 2, { P_CPU, P_GPU } }, { 1, { P_MEMORY } }, { 1, { P_THERMAL } } }, 0, { P_MEMORY, P_THERMAL } },
     { 2, { { 1, { P_NETWORK } },    { 1, { P_STORAGE } } } },
+    { 1, { { 1, { P_PROCESSES } } }, PROC_H },
 };
 
 const Template MEDIUM = {
     { 2, { { 1, { P_CPU, P_GPU } }, { 1, { P_MEMORY, P_FAN } } } },
     { 2, { { 1, { P_NETWORK } },    { 1, { P_STORAGE } } } },
     { 1, { { 1, { P_THERMAL } } } },
+    { 1, { { 1, { P_PROCESSES } } }, PROC_H },
 };
 
 const Template NARROW = {
@@ -39,6 +43,7 @@ const Template NARROW = {
     { 1, { { 1, { P_NETWORK } } } },
     { 1, { { 1, { P_STORAGE } } } },
     { 1, { { 1, { P_THERMAL } } } },
+    { 1, { { 1, { P_PROCESSES } } }, PROC_H },
 };
 
 // each share is rounded down, the last one takes the remainder

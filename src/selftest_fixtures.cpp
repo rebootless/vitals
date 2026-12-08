@@ -2,6 +2,7 @@
 
 #include "gpu.h"
 #include "procfs.h"
+#include "procs.h"
 #include "sysinfo.h"
 
 #include <cmath>
@@ -81,6 +82,8 @@ Result check_fixture_gpu() {
     const GpuVendor v = gpu_vendor_from_id("0x1002");
     if (v != GpuVendor::AMD)
         return fail("gpu_vendor_from_id(\"0x1002\"): expected AMD");
+    if (gpu_rank(GpuVendor::Nvidia, "0000:01:00.0", -1) <= gpu_rank(GpuVendor::Intel, "0000:00:02.0", -1))
+        return fail("gpu_rank: discrete card must outrank the iGPU");
     return ok();
 }
 
@@ -247,5 +250,20 @@ Result check_fixture_uptime() {
         return fail("parse_uptime_from: uptime_seconds parsed wrong");
     if (std::abs(u.idle_seconds - 8000.00) > 0.001)
         return fail("parse_uptime_from: idle_seconds parsed wrong");
+    return ok();
+}
+
+Result check_fixture_processes() {
+    auto parse = [](const char* ticks) {
+        std::istringstream in(std::string("42 (a) b) S 1 1 1 0 -1 0 0 0 0 0 ") + ticks + " 0 0 20 0 1 0 777 1000 256\n");
+        ProcStat p;
+        parse_proc_stat_from(in, p);
+        return ProcMap{{p.pid, p}};
+    };
+    const auto top = top_procs(parse("100 0"), parse("150 50"), 2.0, 100, 4);
+    if (top.size() != 1 || top[0].name != "a) b" || top[0].rss_kib != 1024)
+        return fail("parse_proc_stat_from: wrong name or rss");
+    if (std::abs(top[0].cpu_pct - 50.0) > 0.01)
+        return fail("top_procs: expected 50%, got " + std::to_string(top[0].cpu_pct));
     return ok();
 }

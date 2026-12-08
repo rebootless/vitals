@@ -3,6 +3,7 @@
 #include "common.h"
 #include "procfs.h"
 #include "gpu.h"
+#include "procs.h"
 #include "settings.h"
 
 enum GradType { GRAD_CPU, GRAD_MEM, GRAD_TEMP, GRAD_STORAGE, GRAD_HIST };
@@ -85,6 +86,8 @@ struct AppState {
 
     std::vector<GpuInfo>   gpus;
     std::vector<FanInfo>   fans;
+    ProcMap                prev_procs;
+    std::vector<ProcInfo>  procs;
 
     Settings opt;
     Settings opt_saved;
