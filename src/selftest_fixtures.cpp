@@ -162,6 +162,8 @@ Result check_fixture_network() {
         return fail("net_rate_bytes(rx): expected 250 B/s, got " + std::to_string(rx_rate));
     if (std::abs(tx_rate - 400.0) > 0.01)
         return fail("net_rate_bytes(tx): expected 400 B/s, got " + std::to_string(tx_rate));
+    if (fmt_link(100) != "100M" || fmt_link(2500) != "2.5G" || fmt_link(-1) != "-")
+        return fail("fmt_link: wrong text");
     return ok();
 }
 

@@ -89,6 +89,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
 
     // per-interface/device rates must use G.prev_* before the rollover below overwrites them
     std::map<std::string, double> net_rx_rate, net_tx_rate;
+    std::map<std::string, int> net_link;
     double rx_now = 0.0, tx_now = 0.0;
     for (const auto& nd : cur_net) {
         if (is_hidden_iface(nd.interface)) continue;
@@ -101,6 +102,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
         }
         net_rx_rate[nd.interface] = rx;
         net_tx_rate[nd.interface] = tx;
+        net_link[nd.interface]    = link_speed(nd.interface);
         rx_now += rx;
         tx_now += tx;
     }
@@ -146,6 +148,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
     G.last.hwmon     = hwmon;
     G.last.net_rx    = std::move(net_rx_rate);
     G.last.net_tx    = std::move(net_tx_rate);
+    G.last.net_link  = std::move(net_link);
     G.last.disk_rd   = std::move(disk_rd_rate);
     G.last.disk_wr   = std::move(disk_wr_rate);
     G.last.disk_busy  = std::move(disk_busy);

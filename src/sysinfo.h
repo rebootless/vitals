@@ -33,6 +33,10 @@ bool is_hidden_iface(const std::string& name);
 std::vector<std::string> mount_points_from(std::istream& in);
 std::vector<Mount>       collect_mounts();
 
+// Mbit/s as sysfs reports it; -1 for links without a speed (down, Wi-Fi, virtual)
+int         link_speed(const std::string& iface, const std::string& root = "/sys/class/net");
+std::string fmt_link(int mbps);
+
 bool is_virtual_disk(const std::string& dev);
 
 // {high, crit} from the sensor's own max/crit; {-1, -1} when it reports none

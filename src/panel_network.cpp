@@ -44,13 +44,29 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
         total_tx += nd.tx_bytes;
     }
 
+    // Link and Err/Drop only where they fit beside the rates
+    const bool wide = iw >= 62;
+
+    if (wide && row < iy + ih) {
+        nc_set(n, theme().LABEL);
+        ncplane_printf_yx(n, row, ix + 47, "%5s %9s", "Link", "Err/Drop");
+    }
     header("Interfaces");
     if (!has_iface) line("N/A", "N/A", "N/A");
 
     for (const auto& nd : cur_net) {
         if (is_hidden_iface(nd.interface)) continue;
+        const int at = row;
         line(nd.interface, fmt_net_rate(rate_of(rx_rates, nd.interface)),
                            fmt_net_rate(rate_of(tx_rates, nd.interface)));
+        if (wide && row > at) {
+            const auto it = G.last.net_link.find(nd.interface);
+            const ull bad = nd.rx_errors + nd.tx_errors + nd.rx_dropped + nd.tx_dropped;
+            nc_set(n, theme().FG);
+            ncplane_printf_yx(n, at, ix + 47, "%5s", fmt_link(it != G.last.net_link.end() ? it->second : -1).c_str());
+            nc_set(n, bad ? theme().MID : theme().FG);
+            ncplane_printf_yx(n, at, ix + 53, "%9llu", static_cast<unsigned long long>(bad));
+        }
     }
 
     sep(0);

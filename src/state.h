@@ -45,6 +45,7 @@ struct Sample {
     std::vector<double>    core_pcts;
     std::vector<HwmonChip> hwmon;
     std::map<std::string, double> net_rx, net_tx;   // bytes/s per interface
+    std::map<std::string, int>    net_link;         // Mbit/s
     std::map<std::string, double> disk_rd, disk_wr; // bytes/s per device
     std::map<std::string, double> disk_busy, disk_await;
 };

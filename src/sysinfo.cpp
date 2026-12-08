@@ -156,6 +156,20 @@ bool is_hidden_iface(const std::string& name) {
     return false;
 }
 
+int link_speed(const std::string& iface, const std::string& root) {
+    std::ifstream f(root + "/" + iface + "/speed");
+    int v = -1;
+    return (f >> v) && v > 0 ? v : -1;
+}
+
+std::string fmt_link(int mbps) {
+    if (mbps <= 0) return "-";
+    if (mbps < 1000) return std::to_string(mbps) + "M";
+    std::ostringstream ss;
+    ss << mbps / 1000.0 << "G";
+    return ss.str();
+}
+
 bool is_virtual_disk(const std::string& dev) {
     static const char* const prefixes[] = {"dm-", "loop", "sr", "ram", "zram", "md", "nbd", "zd"};
     for (const char* p : prefixes)
