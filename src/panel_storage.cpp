@@ -47,6 +47,23 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
         return basis > 0 ? 100.0 * static_cast<double>(f.used_bytes) / basis : 0.0;
     };
 
+    // numbers are padded to the longest one, so units, slashes and brackets line up
+    size_t used_w = 0, total_w = 0;
+    auto num_w = [](ull bytes) { return fmt_bytes(bytes).find(' '); };
+    auto widen = [&](const filesystemstat& f) {
+        used_w  = std::max(used_w,  num_w(f.used_bytes));
+        total_w = std::max(total_w, num_w(f.total_bytes));
+    };
+    if (has_fs) widen(fs);
+    for (const auto& m : G.mounts) widen(m.fs);
+    auto padded = [](ull bytes, size_t w) {
+        std::string s = fmt_bytes(bytes);
+        const size_t sp = s.find(' ');
+        if (sp < w) s.insert(sp, w - sp, ' ');
+        const size_t unit = s.size() - s.rfind(' ') - 1;
+        return s + std::string(unit < 3 ? 3 - unit : 0, ' ');
+    };
+
     auto usage_row = [&](const char* label, const filesystemstat& f, bool valid) {
         if (row >= iy + ih) return;
         const double pct = used_pct(f);
@@ -54,7 +71,7 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
         draw_pct_row(n, row, ix, G.opt.usage_size ? lbl + 6 : iw, lbl, label, pct, valid,
                      pct_color(pct), GRAD_STORAGE);
         if (G.opt.usage_size) {
-            const std::string s = valid ? fmt_bytes(f.used_bytes) + " / " + fmt_bytes(f.total_bytes) : "N/A";
+            const std::string s = valid ? padded(f.used_bytes, used_w) + " / " + padded(f.total_bytes, total_w) : "N/A";
             const std::string t = str_trunc(s, iw - lbl - 8);
             lbr(n, row, ix + lbl + 6);
             nc_set(n, valid ? theme().FG : theme().BORDER);
