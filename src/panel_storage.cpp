@@ -34,10 +34,10 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
 
     int lbl = 6;
     for (const auto& m : G.mounts)
-        lbl = std::max(lbl, std::min(str_cols(m.path) + 1, 14));
+        lbl = std::max(lbl, str_cols(m.path) + 1);
 
-    // the sizes need about 24 columns: narrow panels shorten the paths instead
-    if (G.opt.usage_size) lbl = std::max(6, std::min(lbl, iw - 6 - 24));
+    // paths are written in full; only the percent box is guaranteed beside them
+    lbl = std::max(6, std::min(lbl, iw - 6));
 
     const auto& fs = G.root_fs;
     const bool has_fs = fs.total_bytes > 0;
@@ -72,11 +72,13 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
                      pct_color(pct), GRAD_STORAGE);
         if (G.opt.usage_size) {
             const std::string s = valid ? padded(f.used_bytes, used_w) + " / " + padded(f.total_bytes, total_w) : "N/A";
-            const std::string t = str_trunc(s, iw - lbl - 8);
-            lbr(n, row, ix + lbl + 6);
-            nc_set(n, valid ? theme().FG : theme().BORDER);
-            ncplane_putstr_yx(n, row, ix + lbl + 7, t.c_str());
-            rbr(n, row, ix + lbl + 7 + str_cols(t));
+            // left out rather than cut when it doesn't fit
+            if (lbl + 8 + str_cols(s) <= iw) {
+                lbr(n, row, ix + lbl + 6);
+                nc_set(n, valid ? theme().FG : theme().BORDER);
+                ncplane_putstr_yx(n, row, ix + lbl + 7, s.c_str());
+                rbr(n, row, ix + lbl + 7 + str_cols(s));
+            }
         }
         row++;
     };
