@@ -8,7 +8,7 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     auto [iy, ix, ih, iw] = draw_box(n, y, x, h, w, "Storage");
     if (ih <= 0 || iw <= 0) return;
 
-    const PairCols cols{13, 15, 31, true, false};
+    const PairCols cols{16, 17, 35, true, false};
     int row = iy;
 
     if (row + 2 < iy + ih) {
@@ -53,13 +53,14 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     if (row < iy + ih) { draw_sep(n, row, ix, iw); row++; }
 
     // Busy and Await only where they fit beside the rates
-    const bool wide = iw >= 61;
+    const bool wide = iw >= 72;
 
     if (row < iy + ih) {
         draw_pair_header(n, row, ix, iw, cols, "Device", "Write/s", "Read/s");
         if (wide) {
             nc_set(n, theme().LABEL);
-            ncplane_printf_yx(n, row, ix + 46, "%5s %8s", "Busy", "Await");
+            ncplane_putstr_yx(n, row, ix + 52, "Busy");
+            ncplane_putstr_yx(n, row, ix + 67, "Await");
         }
         row++;
     }
@@ -73,14 +74,14 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     auto disk_row = [&](const std::string& prefix, const diskstats& ds) {
         const int prefix_cols = prefix.empty() ? 0 : 2;
         const int at = row;
-        disk_line(prefix + str_trunc(ds.device, 13 - prefix_cols),
+        disk_line(prefix + str_trunc(ds.device, 15 - prefix_cols),
                   fmt_io_rate(rate_of(wr_rates, ds.device)), fmt_io_rate(rate_of(rd_rates, ds.device)));
         if (wide && row > at) {
             const double busy = rate_of(G.last.disk_busy, ds.device);
             nc_set(n, pct_color(busy));
-            ncplane_printf_yx(n, at, ix + 46, "%4.0f%%", busy);
+            ncplane_printf_yx(n, at, ix + 52, "%.0f%%", busy);
             nc_set(n, theme().FG);
-            ncplane_printf_yx(n, at, ix + 52, "%6.1fms", std::min(9999.0, rate_of(G.last.disk_await, ds.device)));
+            ncplane_printf_yx(n, at, ix + 67, "%.1fms", std::min(9999.0, rate_of(G.last.disk_await, ds.device)));
         }
     };
 

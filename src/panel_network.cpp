@@ -8,7 +8,8 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
     auto [iy, ix, ih, iw] = draw_box(n, y, x, h, w, "Network");
     if (ih <= 0 || iw <= 0) return;
 
-    const PairCols cols{14, 16, 32, false, true};
+    // header words are 11 spaces apart, as in Storage
+    const PairCols cols{20, 21, 34, false, true};
     int row = iy;
 
     auto header = [&](const char* name) {
@@ -46,11 +47,12 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
     }
 
     // Link and Err/Drop only where they fit beside the rates
-    const bool wide = iw >= 62;
+    const bool wide = iw >= 70;
 
     if (wide && row < iy + ih) {
         nc_set(n, theme().LABEL);
-        ncplane_printf_yx(n, row, ix + 47, "%5s %9s", "Link", "Err/Drop");
+        ncplane_putstr_yx(n, row, ix + 47, "Link");
+        ncplane_putstr_yx(n, row, ix + 62, "Err/Drop");
     }
     header("Interfaces");
     if (!has_iface) line("N/A", "N/A", "N/A");
@@ -64,9 +66,9 @@ void panel_network(ncplane* n, int y, int x, int h, int w,
             const auto it = G.last.net_link.find(nd.interface);
             const ull bad = nd.rx_errors + nd.tx_errors + nd.rx_dropped + nd.tx_dropped;
             nc_set(n, theme().FG);
-            ncplane_printf_yx(n, at, ix + 47, "%5s", fmt_link(it != G.last.net_link.end() ? it->second : -1).c_str());
+            ncplane_printf_yx(n, at, ix + 47, "%s", fmt_link(it != G.last.net_link.end() ? it->second : -1).c_str());
             nc_set(n, bad ? theme().MID : theme().FG);
-            ncplane_printf_yx(n, at, ix + 53, "%9llu", static_cast<unsigned long long>(bad));
+            ncplane_printf_yx(n, at, ix + 62, "%llu", static_cast<unsigned long long>(bad));
         }
     }
 
