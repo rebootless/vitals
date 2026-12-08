@@ -443,10 +443,11 @@ std::vector<FanInfo> collect_fans(const std::vector<GpuInfo>& gpus, const std::s
 }
 
 std::string parent_of(const std::string& dev) {
-    if (dev.size() >= 3 &&
-        (dev[0]=='s' || dev[0]=='h' || dev[0]=='v') && dev[1]=='d') {
+    const size_t stem = str_starts(dev, "xvd") ? 3
+                      : dev.size() >= 3 && (dev[0]=='s' || dev[0]=='h' || dev[0]=='v') && dev[1]=='d' ? 2 : 0;
+    if (stem) {
         size_t i = dev.size() - 1;
-        while (i > 2 && std::isdigit(static_cast<unsigned char>(dev[i]))) i--;
+        while (i > stem && std::isdigit(static_cast<unsigned char>(dev[i]))) i--;
         if (i < dev.size() - 1) return dev.substr(0, i + 1);
     }
     auto p = dev.rfind('p');

@@ -140,6 +140,8 @@ Result check_fixture_storage() {
     const DiskLoad l = disk_load(a, b, 2.0);
     if (std::abs(l.busy_pct - 25.0) > 0.01 || std::abs(l.await_ms - 5.0) > 0.01)
         return fail("disk_load: expected 25% busy and 5 ms await");
+    if (parent_of("xvda1") != "xvda" || !parent_of("xvda").empty())
+        return fail("parent_of: xvda1 must be a partition of xvda");
     if (!mounts_ok()) return fail("mount_points_from: wrong mount list");
     return ok();
 }
