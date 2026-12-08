@@ -163,6 +163,50 @@ bool is_virtual_disk(const std::string& dev) {
     return false;
 }
 
+std::vector<std::string> mount_points_from(std::istream& in) {
+    std::vector<std::string> out;
+    std::set<std::string> seen, root;
+    std::string line;
+    std::vector<std::pair<std::string, std::string>> found; // {source, path}
+    while (std::getline(in, line)) {
+        std::istringstream ss(line);
+        std::string src, raw, type;
+        if (!(ss >> src >> raw >> type)) continue;
+
+        std::string path; // spaces arrive as \040
+        for (size_t i = 0; i < raw.size(); ++i) {
+            if (raw[i] == '\\' && i + 3 < raw.size()) {
+                path += static_cast<char>((raw[i+1] - '0') * 64 + (raw[i+2] - '0') * 8 + (raw[i+3] - '0'));
+                i += 3;
+            } else path += raw[i];
+        }
+
+        if (path == "/") { root.insert(src); continue; }
+        if (!str_starts(src, "/dev/") && type != "zfs") continue;
+        if (str_starts(src, "/dev/loop") || type == "squashfs") continue;
+        if (path == "/boot" || str_starts(path, "/boot/")) continue;
+        found.emplace_back(src, path);
+    }
+    // bind mounts and btrfs subvolumes repeat the source device
+    for (const auto& [src, path] : found)
+        if (!root.count(src) && seen.insert(src).second) out.push_back(path);
+    return out;
+}
+
+std::vector<Mount> collect_mounts() {
+    std::vector<Mount> result;
+    std::ifstream f("/proc/self/mounts");
+    if (!f) return result;
+    for (const std::string& path : mount_points_from(f)) {
+        if (static_cast<int>(result.size()) >= MOUNT_MAX) break;
+        try {
+            const filesystemstat fs = parse_filesystemstat(path);
+            if (fs.total_bytes > 0) result.push_back({path, fs});
+        } catch (const std::exception&) {}
+    }
+    return result;
+}
+
 DiskTotals disk_totals(const std::vector<diskstats>& disks) {
     DiskTotals t{0, 0, false};
     for (const auto& ds : disks) {

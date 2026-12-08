@@ -19,20 +19,34 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     }
     if (row < iy + ih) { draw_sep(n, row, ix, iw); row++; }
 
+    int lbl = 6;
+    for (const auto& m : G.mounts)
+        lbl = std::max(lbl, std::min(str_cols(m.path) + 1, 14));
+
     const auto& fs = G.root_fs;
     const bool has_fs = fs.total_bytes > 0;
-    if (row < iy + ih) {
-        // same basis as df: the root-reserved blocks are neither used nor available
-        const double basis = static_cast<double>(fs.used_bytes + fs.avail_bytes);
-        double fpct = basis > 0 ? 100.0 * static_cast<double>(fs.used_bytes) / basis : 0.0;
+    // same basis as df: the root-reserved blocks are neither used nor available
+    auto used_pct = [](const filesystemstat& f) {
+        const double basis = static_cast<double>(f.used_bytes + f.avail_bytes);
+        return basis > 0 ? 100.0 * static_cast<double>(f.used_bytes) / basis : 0.0;
+    };
 
-        draw_pct_row(n, row, ix, iw, 6, "Root:", fpct, has_fs, pct_color(fpct), GRAD_STORAGE);
+    if (row < iy + ih) {
+        const double fpct = used_pct(fs);
+        draw_pct_row(n, row, ix, iw, lbl, "Root:", fpct, has_fs, pct_color(fpct), GRAD_STORAGE);
         row++;
     }
     if (row < iy + ih) {
         nc_set(n, has_fs ? theme().FG : theme().BORDER);
         std::string s = has_fs ? fmt_bytes(fs.used_bytes) + " / " + fmt_bytes(fs.total_bytes) : "N/A";
-        ncplane_printf_yx(n, row, ix + 6, "%s", str_trunc(s, iw - 6).c_str());
+        ncplane_printf_yx(n, row, ix + lbl, "%s", str_trunc(s, iw - lbl).c_str());
+        row++;
+    }
+    for (const auto& m : G.mounts) {
+        if (row >= iy + ih) break;
+        const double mpct = used_pct(m.fs);
+        draw_pct_row(n, row, ix, iw, lbl, str_trunc(m.path, lbl - 1).c_str(), mpct, true,
+                     pct_color(mpct), GRAD_STORAGE);
         row++;
     }
 

@@ -25,6 +25,10 @@ std::string default_route_iface(std::istream& in);
 // loopback, VLANs and virtual plumbing (bridges, bonds, tap/veth/ifb, docker, libvirt, Proxmox fw*); VPN links stay visible
 bool is_hidden_iface(const std::string& name);
 // dm-/loop/sr/ram/zram/md/nbd/zd: their I/O is already counted on the underlying devices
+// block-device and ZFS mounts besides / and /boot; network filesystems are left out, statvfs on a dead one hangs
+std::vector<std::string> mount_points_from(std::istream& in);
+std::vector<Mount>       collect_mounts();
+
 bool is_virtual_disk(const std::string& dev);
 
 // {high, crit} from the sensor's own max/crit; {-1, -1} when it reports none

@@ -48,6 +48,9 @@ struct Sample {
     std::map<std::string, double> disk_rd, disk_wr; // bytes/s per device
 };
 
+struct Mount { std::string path; filesystemstat fs; };
+constexpr int MOUNT_MAX = 4;
+
 struct AppState {
     cpustat                prev_cpu  = {};
     std::vector<cpustat>   prev_core;
@@ -73,6 +76,7 @@ struct AppState {
     uptime                 up        = {};
     loadavg                load      = {};
     filesystemstat         root_fs   = {};
+    std::vector<Mount>     mounts;
     std::string            local_ip  = "N/A";
     std::string            clock     = "N/A";
     Sample                 last;

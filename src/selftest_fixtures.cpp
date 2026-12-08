@@ -84,6 +84,17 @@ Result check_fixture_gpu() {
     return ok();
 }
 
+static bool mounts_ok() {
+    std::istringstream in("/dev/sda2 / ext4 rw 0 0\n"
+                          "/dev/sda1 /boot/efi vfat rw 0 0\n"
+                          "tmpfs /run tmpfs rw 0 0\n"
+                          "/dev/sdb1 /srv/my\\040data ext4 rw 0 0\n"
+                          "/dev/sdb1 /mnt/bind ext4 rw 0 0\n"
+                          "nas:/x /mnt/nfs nfs4 rw 0 0\n"
+                          "tank /tank zfs rw 0 0\n");
+    return mount_points_from(in) == std::vector<std::string>{"/srv/my data", "/tank"};
+}
+
 Result check_fixture_storage() {
     auto sample = [](unsigned long long rd_sectors, unsigned long long wr_sectors) {
         std::ostringstream ss;
@@ -121,6 +132,7 @@ Result check_fixture_storage() {
         return fail("disk_totals(read): expected 1536000 B, got " + std::to_string(t.read_bytes));
     if (t.write_bytes != 3584000ULL)
         return fail("disk_totals(write): expected 3584000 B, got " + std::to_string(t.write_bytes));
+    if (!mounts_ok()) return fail("mount_points_from: wrong mount list");
     return ok();
 }
 

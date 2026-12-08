@@ -55,6 +55,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
         if (d != last_fans) { LOG_INFO("fans", "%zu fans: %s", G.fans.size(), d.empty() ? "(none)" : d.c_str()); last_fans = d; }
     }
     sample("meminfo",   [&] { G.mem      = parse_meminfo();   });
+    sample("mounts",    [&] { G.mounts   = collect_mounts();  });
     sample("pressure",  [&] { G.psi      = parse_pressure();  });
     sample("snmp",      [&] { G.net_snmp = parse_snmp();      });
     sample("uptime",    [&] { G.up       = parse_uptime();    });
