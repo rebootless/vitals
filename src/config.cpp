@@ -27,7 +27,7 @@ std::string config_summary(const Config& cfg) {
     return "theme=" + cfg.theme_name + " background=" + cfg.bg_mode + " terminal=" + cfg.tty_mode +
            " refresh=" + std::to_string(cfg.refresh_ms) + " log_size=" + std::to_string(cfg.log_size_mb) +
            " log_keep=" + std::to_string(cfg.log_keep) + " corners=" + cfg.corners +
-           " graph=" + cfg.graph_style + " mirroring=" + (cfg.symbol_mirroring ? "1" : "0");
+           " graph=" + cfg.graph_style + " storage_usage=" + cfg.storage_usage + " mirroring=" + (cfg.symbol_mirroring ? "1" : "0");
 }
 
 Config load_config() {
@@ -67,6 +67,7 @@ Config load_config() {
         else if (key == "corners")    cfg.corners     = val;
         else if (key == "graph_style") cfg.graph_style = val;
         else if (key == "symbol_mirroring") cfg.symbol_mirroring = (val == "true");
+        else if (key == "storage_usage") cfg.storage_usage = val;
         else if (panel >= 0) {
             if (!mode_from_string(val, cfg.panels[static_cast<size_t>(panel)]))
                 LOG_WARN("config", "line %d: invalid value \"%s\" for %s", lineno, val.c_str(), key.c_str());
@@ -94,6 +95,7 @@ Settings settings_from_config(const Config& cfg) {
     s.rounded    = (cfg.corners == "rounded");
     s.braille    = (cfg.graph_style == "braille");
     s.mirror     = cfg.symbol_mirroring;
+    s.usage_size = (cfg.storage_usage == "size");
     s.panels     = cfg.panels;
     return s;
 }
@@ -109,6 +111,7 @@ Config config_from_settings(const Settings& s) {
     cfg.corners          = s.rounded ? "rounded" : "square";
     cfg.graph_style      = s.braille ? "braille" : "sparkline";
     cfg.symbol_mirroring = s.mirror;
+    cfg.storage_usage    = s.usage_size ? "size" : "bar";
     cfg.panels           = s.panels;
     return cfg;
 }
@@ -146,6 +149,7 @@ void save_config(const Config& cfg) {
         f << "corners=" << cfg.corners << "\n";
         f << "graph_style=" << cfg.graph_style << "\n";
         f << "symbol_mirroring=" << (cfg.symbol_mirroring ? "true" : "false") << "\n";
+        f << "storage_usage=" << cfg.storage_usage << "\n";
         for (int i = 0; i < PANEL_N; ++i)
             f << "panel_" << PANELS[i].key << "=" << mode_name(cfg.panels[static_cast<size_t>(i)]) << "\n";
 

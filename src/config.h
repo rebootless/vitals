@@ -15,6 +15,7 @@ struct Config {
     std::string corners     = DEFAULT_CORNERS;
     std::string graph_style = DEFAULT_GRAPH_STYLE;
     bool        symbol_mirroring = DEFAULT_SYMBOL_MIRRORING;
+    std::string storage_usage = "bar";   // "bar" or "size"
     PanelModes  panels      = all_panels_auto();
 };
 

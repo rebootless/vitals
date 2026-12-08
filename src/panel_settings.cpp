@@ -8,6 +8,7 @@ const char* BG_MODE_NAMES[2] = { "Theme background: False", "Theme background: T
 const char* TTY_MODE_NAMES[3] = { "Auto-detect", "Force TTY mode", "Force graphics mode" };
 const char* CORNER_MODE_NAMES[2] = { "Square", "Rounded" };
 const char* GRAPH_STYLE_NAMES[2] = { "Sparkline", "Braille" };
+const char* USAGE_NAMES[2] = { "Bar", "Used / Total" };
 const char* MIRROR_NAMES[2] = { "Symbol Mirroring: False", "Symbol Mirroring: True" };
 
 // One line of the right-hand column; the whole column is built first so it can be scrolled
@@ -45,6 +46,8 @@ std::vector<Line> build_lines() {
     header("Graph Symbol Mirroring", F_MIRROR);
     note("(Experimental)", F_MIRROR);
     for (int i = 0; i < 2; ++i) option(MIRROR_NAMES[i], F_MIRROR, i == static_cast<int>(G.opt.mirror));
+    header("Storage usage", F_USAGE);
+    for (int i = 0; i < 2; ++i) option(USAGE_NAMES[i], F_USAGE, i == static_cast<int>(G.opt.usage_size));
 
     blank();
     block("Behavior");

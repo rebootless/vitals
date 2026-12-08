@@ -74,6 +74,7 @@ void change_value(int dir) {
     case F_CORNERS: s.rounded  = !s.rounded;  break;
     case F_GRAPH:   s.braille  = !s.braille;  break;
     case F_MIRROR:  s.mirror   = !s.mirror;   break;
+    case F_USAGE:   s.usage_size = !s.usage_size; break;
     case F_TERMINAL:
         s.tty_force  = static_cast<TtyForce>(wrap(static_cast<int>(s.tty_force) + dir, 3));
         G.tty_active = resolve_tty_active(s.tty_force);

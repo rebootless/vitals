@@ -10,7 +10,7 @@ int storage_height(const std::vector<diskstats>& disks) {
             ++devices;
     }
     // box, history, Root, device header, Total and separators
-    return 12 + static_cast<int>(G.mounts.size()) + std::max(1, devices);
+    return 11 + static_cast<int>(G.mounts.size()) + std::max(1, devices);
 }
 
 void panel_storage(ncplane* n, int y, int x, int h, int w,
@@ -36,6 +36,9 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
     for (const auto& m : G.mounts)
         lbl = std::max(lbl, std::min(str_cols(m.path) + 1, 14));
 
+    // the sizes need about 24 columns: narrow panels shorten the paths instead
+    if (G.opt.usage_size) lbl = std::max(6, std::min(lbl, iw - 6 - 24));
+
     const auto& fs = G.root_fs;
     const bool has_fs = fs.total_bytes > 0;
     // same basis as df: the root-reserved blocks are neither used nor available
@@ -44,24 +47,26 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
         return basis > 0 ? 100.0 * static_cast<double>(f.used_bytes) / basis : 0.0;
     };
 
-    if (row < iy + ih) {
-        const double fpct = used_pct(fs);
-        draw_pct_row(n, row, ix, iw, lbl, "Root:", fpct, has_fs, pct_color(fpct), GRAD_STORAGE);
+    auto usage_row = [&](const char* label, const filesystemstat& f, bool valid) {
+        if (row >= iy + ih) return;
+        const double pct = used_pct(f);
+        // a width that ends at the percent box leaves the bar out
+        draw_pct_row(n, row, ix, G.opt.usage_size ? lbl + 6 : iw, lbl, label, pct, valid,
+                     pct_color(pct), GRAD_STORAGE);
+        if (G.opt.usage_size) {
+            const std::string s = valid ? fmt_bytes(f.used_bytes) + " / " + fmt_bytes(f.total_bytes) : "N/A";
+            const std::string t = str_trunc(s, iw - lbl - 8);
+            lbr(n, row, ix + lbl + 6);
+            nc_set(n, valid ? theme().FG : theme().BORDER);
+            ncplane_putstr_yx(n, row, ix + lbl + 7, t.c_str());
+            rbr(n, row, ix + lbl + 7 + str_cols(t));
+        }
         row++;
-    }
-    if (row < iy + ih) {
-        nc_set(n, has_fs ? theme().FG : theme().BORDER);
-        std::string s = has_fs ? fmt_bytes(fs.used_bytes) + " / " + fmt_bytes(fs.total_bytes) : "N/A";
-        ncplane_printf_yx(n, row, ix + lbl, "%s", str_trunc(s, iw - lbl).c_str());
-        row++;
-    }
-    for (const auto& m : G.mounts) {
-        if (row >= iy + ih) break;
-        const double mpct = used_pct(m.fs);
-        draw_pct_row(n, row, ix, iw, lbl, str_trunc(m.path, lbl - 1).c_str(), mpct, true,
-                     pct_color(mpct), GRAD_STORAGE);
-        row++;
-    }
+    };
+
+    usage_row("Root:", fs, has_fs);
+    for (const auto& m : G.mounts)
+        usage_row(str_trunc(m.path, lbl - 1).c_str(), m.fs, true);
 
     if (row < iy + ih) { draw_sep(n, row, ix, iw); row++; }
 
