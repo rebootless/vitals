@@ -7,7 +7,9 @@ std::string fmt_bytes(ull bytes) {
     if      (bytes < 1024ULL)                          snprintf(b, sizeof(b), "%llu B",    bytes);
     else if (bytes < 1024ULL * 1024ULL)                snprintf(b, sizeof(b), "%.1f KiB",  bytes / 1024.0);
     else if (bytes < 1024ULL * 1024ULL * 1024ULL)      snprintf(b, sizeof(b), "%.2f MiB",  bytes / (1024.0 * 1024.0));
-    else                                               snprintf(b, sizeof(b), "%.2f GiB",  bytes / (1024.0 * 1024.0 * 1024.0));
+    else if (bytes < 1024ULL * 1024ULL * 1024ULL * 1024ULL)
+                                                       snprintf(b, sizeof(b), "%.2f GiB",  bytes / (1024.0 * 1024.0 * 1024.0));
+    else                                               snprintf(b, sizeof(b), "%.2f TiB",  bytes / (1024.0 * 1024.0 * 1024.0 * 1024.0));
     return b;
 }
 
@@ -30,8 +32,9 @@ std::string fmt_net_rate(double bps) {
     char b[32];
     if (bps < 0) bps = 0;
     double mbps = (bps * 8.0) / 1'000'000.0;
-    if (mbps < 1000.0) snprintf(b, sizeof(b), "%.1f Mbps", mbps);
-    else               snprintf(b, sizeof(b), "%.1f Gbps", mbps / 1000.0);
+    if      (mbps < 1.0)    snprintf(b, sizeof(b), "%.1f Kbps", mbps * 1000.0);
+    else if (mbps < 1000.0) snprintf(b, sizeof(b), "%.1f Mbps", mbps);
+    else                    snprintf(b, sizeof(b), "%.1f Gbps", mbps / 1000.0);
     return b;
 }
 

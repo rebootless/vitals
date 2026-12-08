@@ -1,5 +1,6 @@
 #include "selftest_fixtures.h"
 
+#include "format.h"
 #include "gpu.h"
 #include "procfs.h"
 #include "procs.h"
@@ -174,6 +175,8 @@ Result check_fixture_network() {
     both[1].interface = "wg0";
     if (counts_in_totals("wg0", both) || !counts_in_totals("eth0", both))
         return fail("counts_in_totals: a tunnel must not be summed with its carrier");
+    if (fmt_net_rate(62500) != "500.0 Kbps" || fmt_bytes(1ULL << 40) != "1.00 TiB")
+        return fail("formatting: expected Kbps and TiB");
     return ok();
 }
 
