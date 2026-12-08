@@ -22,6 +22,8 @@ const Metric METRICS[] = {
      check_cpu,      check_fixture_cpu},
     {"Memory",   "/proc/meminfo",   "MemTotal 10000000  MemFree 2000000  Buffers 100000  Cached 3000000  SReclaimable 100000",
      check_memory,   check_fixture_memory},
+    {"Pressure", "/proc/pressure",  "some avg10=1.50 avg60=0.80 avg300=0.20 total=12345",
+     check_pressure, check_fixture_pressure},
     {"GPU",      "sysfs vendor ID", "vendor = 0x1002",
      check_gpu,      check_fixture_gpu},
     {"Storage",  "/proc/diskstats", "sda sectors_read 2000->2200  sectors_written 4000->4500  Total = whole disks only",

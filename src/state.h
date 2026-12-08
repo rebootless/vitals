@@ -68,6 +68,7 @@ struct AppState {
 
     // sampled once per tick: panels draw these, so redraws never touch /proc
     meminfo                mem       = {};
+    pressure               psi       = {};
     snmp                   net_snmp  = {};
     uptime                 up        = {};
     loadavg                load      = {};

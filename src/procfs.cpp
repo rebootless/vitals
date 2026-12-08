@@ -123,6 +123,27 @@ loadavg parse_loadavg() {
     return parse_loadavg_from(f);
 }
 
+double parse_pressure_from(std::istream& in) {
+    std::string line;
+    while (std::getline(in, line)) {
+        if (!str_starts(line, "some ")) continue;
+        const size_t pos = line.find("avg10=");
+        double v = -1.0;
+        if (pos != std::string::npos) std::istringstream(line.substr(pos + 6)) >> v;
+        return v;
+    }
+    return -1.0;
+}
+
+// /proc/pressure/{cpu,memory,io}
+pressure parse_pressure() {
+    auto read = [](const char* path) {
+        std::ifstream f(path);
+        return f ? parse_pressure_from(f) : -1.0;
+    };
+    return { read("/proc/pressure/cpu"), read("/proc/pressure/memory"), read("/proc/pressure/io") };
+}
+
 cpuinfo parse_cpuinfo_from(std::istream& in) {
     cpuinfo c{};
     std::string model, board, hardware;

@@ -128,6 +128,16 @@ struct systemuname { // uname(); named so to avoid clashing with POSIX uname
     std::string architecture;
 };
 
+// some avg10 in percent; -1 when the kernel has no PSI
+struct pressure {
+    double cpu    = -1.0;
+    double memory = -1.0;
+    double io     = -1.0;
+};
+
+pressure               parse_pressure();
+double                 parse_pressure_from(std::istream& in);
+
 cpustat                parse_cpustat();
 std::vector<cpustat>   parse_percpu();
 meminfo                parse_meminfo();

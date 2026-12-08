@@ -52,6 +52,14 @@ Result check_network() {
     return skip("no non-virtual network interfaces");
 }
 
+Result check_pressure() {
+    const pressure p = parse_pressure();
+    if (p.cpu < 0 && p.memory < 0 && p.io < 0) return skip("kernel has no PSI");
+    for (double v : {p.cpu, p.memory, p.io})
+        if (v > 100.0) return fail("pressure above 100%");
+    return ok();
+}
+
 Result check_thermal() {
     const bool zones = !parse_thermal().empty();
     const bool hwmon = !parse_hwmon().empty();

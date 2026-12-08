@@ -4,6 +4,7 @@
 
 Result check_fixture_cpu();
 Result check_fixture_memory();
+Result check_fixture_pressure();
 Result check_fixture_gpu();
 Result check_fixture_storage();
 Result check_fixture_network();

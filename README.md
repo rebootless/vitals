@@ -144,7 +144,7 @@ chmod +x setup.sh build.sh
 | ---- | ---- | ---- |
 | **CPU** | `/proc/stat`, `/sys/devices/system/cpu/cpu*/cpufreq/` | CPU usage, per-core activity, frequency, history |
 | **GPU** | `/sys/class/drm`, `/sys/class/hwmon`, `nvidia-smi` | GPU utilization, VRAM, temperature, power |
-| **Memory** | `/proc/meminfo` | RAM and swap usage |
+| **Memory** | `/proc/meminfo`, `/proc/pressure/` | RAM and swap usage, CPU/memory/IO pressure |
 | **Network** | `/proc/net/dev` | Per-interface RX/TX throughput |
 | **Storage** | `/proc/diskstats`, `statvfs()` | Filesystem usage and disk I/O |
 | **Thermal** | `/sys/class/thermal`, `/sys/class/hwmon` | CPU, GPU, and motherboard temperatures |

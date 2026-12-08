@@ -74,4 +74,17 @@ void panel_memory(ncplane* n, int y, int x, int h, int w) {
         ncplane_putstr_yx(n, row, ix + LBL + 1 + VAL_W, ")");
         row++;
     }
+
+    if (row + 2 >= iy + ih) return;
+    draw_sep(n, row++, ix, iw);
+    nc_set(n, theme().LABEL);
+    ncplane_putstr_yx(n, row++, ix, "Pressure:");
+
+    const std::pair<const char*, double> stalls[] = {
+        {"CPU:", G.psi.cpu}, {"Memory:", G.psi.memory}, {"IO:", G.psi.io},
+    };
+    for (const auto& [label, v] : stalls) {
+        if (row >= iy + ih) break;
+        draw_pct_row(n, row++, ix, iw, LBL, label, v, v >= 0, pct_color(std::max(0.0, v)), GRAD_MEM);
+    }
 }

@@ -4,6 +4,7 @@
 
 Result check_cpu();
 Result check_memory();
+Result check_pressure();
 Result check_gpu();
 Result check_storage();
 Result check_network();

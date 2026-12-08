@@ -67,6 +67,15 @@ Result check_fixture_memory() {
     return ok();
 }
 
+Result check_fixture_pressure() {
+    std::istringstream in("some avg10=1.50 avg60=0.80 avg300=0.20 total=12345\n"
+                          "full avg10=9.00 avg60=0.00 avg300=0.00 total=0\n");
+    const double v = parse_pressure_from(in);
+    if (std::abs(v - 1.5) > 0.001)
+        return fail("parse_pressure_from: expected 1.5, got " + std::to_string(v));
+    return ok();
+}
+
 Result check_fixture_gpu() {
     // 0x1002 is AMD's PCI vendor ID
     const GpuVendor v = gpu_vendor_from_id("0x1002");
