@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)  # notcurses requires 3.21
 
-project(vitals VERSION 1.5.9 LANGUAGES CXX)
+project(vitals VERSION 1.6.0 LANGUAGES CXX)
 
 include(GNUInstallDirs)
 

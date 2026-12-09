@@ -6,7 +6,7 @@ void panel_memory(ncplane* n, int y, int x, int h, int w) {
 
     const meminfo& mi = G.mem;
     int row = iy;
-    const int LBL = 8;
+    const int LBL = 10; // longest label is a Pressure branch, "├─Memory:", plus a space
 
     // See mem_used() (sysinfo.cpp) for why this isn't MemTotal - MemAvailable.
     const MemUsed mu = mem_used(mi);
@@ -77,11 +77,11 @@ void panel_memory(ncplane* n, int y, int x, int h, int w) {
 
     if (row + 2 >= iy + ih) return;
     draw_sep(n, row++, ix, iw);
-    nc_set(n, theme().LABEL);
-    ncplane_putstr_yx(n, row++, ix, "Pressure:");
+    nc_set(n, theme().TITLE, NCSTYLE_BOLD);
+    ncplane_putstr_yx(n, row++, ix, "Pressure");
 
     const std::pair<const char*, double> stalls[] = {
-        {"CPU:", G.psi.cpu}, {"Memory:", G.psi.memory}, {"IO:", G.psi.io},
+        {"├─CPU:", G.psi.cpu}, {"├─Memory:", G.psi.memory}, {"└─IO:", G.psi.io},
     };
     for (const auto& [label, v] : stalls) {
         if (row >= iy + ih) break;
