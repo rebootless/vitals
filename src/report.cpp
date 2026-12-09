@@ -52,7 +52,7 @@ void report_config() {
 }
 
 void report_data() {
-    static const PanelId ORDER[] = { P_CPU, P_MEMORY, P_NETWORK, P_STORAGE, P_GPU, P_THERMAL, P_FAN };
+    static const PanelId ORDER[] = { P_CPU, P_MEMORY, P_NETWORK, P_STORAGE, P_GPU, P_THERMAL, P_FAN, P_PROCESSES };
     std::string s;
     for (PanelId id : ORDER) {
         const std::string name = str_lower(PANELS[id].label);

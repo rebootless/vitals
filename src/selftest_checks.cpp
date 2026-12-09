@@ -1,4 +1,5 @@
 #include "procs.h"
+#include <unistd.h>
 #include "selftest_checks.h"
 
 #include "gpu.h"
@@ -41,6 +42,13 @@ Result check_storage() {
     if (!disk_totals(disks).any) return fail("no whole physical disks for Total");
     if (parse_filesystemstat("/").total_bytes == 0)
         return fail("root filesystem reports zero size");
+    for (const Mount& m : collect_mounts())
+        if (m.fs.used_bytes > m.fs.total_bytes) return fail("mount " + m.path + ": used exceeds total");
+    for (const diskstats& d : disks) {
+        const DiskLoad l = disk_load(diskstats{}, d, 1.0);
+        if (l.busy_pct < 0.0 || l.busy_pct > 100.0 || l.await_ms < 0.0)
+            return fail("disk_load out of range for " + d.device);
+    }
     return ok();
 }
 
@@ -48,6 +56,10 @@ Result check_network() {
     const std::vector<netdev> nets = parse_netdev();
     if (nets.empty()) return fail("no interfaces in /proc/net/dev");
     (void)parse_snmp();
+    for (const netdev& nd : nets) {
+        const int speed = link_speed(nd.interface);
+        if (speed != -1 && speed <= 0) return fail("link_speed out of range for " + nd.interface);
+    }
     for (const netdev& nd : nets)
         if (!is_hidden_iface(nd.interface)) return ok();
     return skip("no non-virtual network interfaces");
@@ -81,7 +93,14 @@ Result check_fans() {
 }
 
 Result check_processes() {
-    if (read_procs().empty()) return fail("no readable /proc/PID/stat");
+    const ProcMap procs = read_procs();
+    if (procs.empty()) return fail("no readable /proc/PID/stat");
+    const auto self = procs.find(static_cast<int>(getpid()));
+    if (self == procs.end()) return fail("own PID is missing");
+    std::vector<ProcInfo> one = top_procs({}, {*self}, 1.0, 100, 4);
+    fill_details(one);
+    if (one.empty() || one[0].user.empty() || one[0].command.empty())
+        return fail("no user or command line for own PID");
     return ok();
 }
 

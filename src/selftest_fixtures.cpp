@@ -168,6 +168,14 @@ Result check_fixture_network() {
         return fail("net_rate_bytes(rx): expected 250 B/s, got " + std::to_string(rx_rate));
     if (std::abs(tx_rate - 400.0) > 0.01)
         return fail("net_rate_bytes(tx): expected 400 B/s, got " + std::to_string(tx_rate));
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    const fs::path root = fs::temp_directory_path(ec) / ("vitals-link-" + std::to_string(getpid()));
+    fs::create_directories(root / "eth0", ec);
+    std::ofstream(root / "eth0" / "speed") << "2500\n";
+    const int speed = link_speed("eth0", root.string()), none = link_speed("wlan0", root.string());
+    fs::remove_all(root, ec);
+    if (speed != 2500 || none != -1) return fail("link_speed: expected 2500 and -1");
     if (fmt_link(100) != "100M" || fmt_link(2500) != "2.5G" || fmt_link(-1) != "-")
         return fail("fmt_link: wrong text");
     std::vector<netdev> both(2);

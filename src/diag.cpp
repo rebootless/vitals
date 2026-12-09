@@ -3,10 +3,12 @@
 #include "gpu.h"
 #include "paths.h"
 #include "procfs.h"
+#include "procs.h"
 #include "sysinfo.h"
 
 #include <clocale>
 #include <cstdlib>
+#include <fstream>
 #include <functional>
 #include <unistd.h>
 
@@ -115,8 +117,12 @@ void log_data_sources() {
 
     probe("network", [] {
         for (const auto& nd : parse_netdev())
-            LOG_INFO("network", "interface %s%s", nd.interface.c_str(),
-                     is_hidden_iface(nd.interface) ? " (hidden)" : "");
+            LOG_INFO("network", "interface %s%s%s link=%s errors=%llu drops=%llu", nd.interface.c_str(),
+                     is_hidden_iface(nd.interface) ? " (hidden)" : "",
+                     is_tunnel_iface(nd.interface) ? " (tunnel)" : "",
+                     fmt_link(link_speed(nd.interface)).c_str(),
+                     static_cast<unsigned long long>(nd.rx_errors + nd.tx_errors),
+                     static_cast<unsigned long long>(nd.rx_dropped + nd.tx_dropped));
         const std::string ip = get_local_ip();
         LOG_INFO("network", "local address: %s", ip.c_str());
     });
@@ -133,6 +139,22 @@ void log_data_sources() {
         const filesystemstat fs = parse_filesystemstat("/");
         LOG_INFO("storage", "/ total=%llu used=%llu avail=%llu bytes", fs.total_bytes, fs.used_bytes, fs.avail_bytes);
     });
+
+    probe("mounts", [] {
+        std::ifstream f("/proc/self/mounts");
+        const auto paths = mount_points_from(f);
+        LOG_INFO("storage", "%zu extra mounts, at most %d shown", paths.size(), MOUNT_MAX);
+        for (const auto& path : paths) LOG_INFO("storage", "mount %s", path.c_str());
+    });
+
+    probe("pressure", [] {
+        const pressure p = parse_pressure();
+        if (p.cpu < 0 && p.memory < 0 && p.io < 0) { LOG_INFO("pressure", "no PSI in this kernel"); return; }
+        LOG_INFO("pressure", "some avg10: cpu=%.2f memory=%.2f io=%.2f", p.cpu, p.memory, p.io);
+    });
+
+    // counts only: command lines can carry secrets and stay out of the log
+    probe("processes", [] { LOG_INFO("processes", "%zu readable", read_procs().size()); });
 
     probe("thermal zones", [] {
         const auto zones = parse_thermal();

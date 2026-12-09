@@ -60,6 +60,12 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
     }
     sample("meminfo",   [&] { G.mem      = parse_meminfo();   });
     sample("mounts",    [&] { G.mounts   = collect_mounts();  });
+    {
+        static std::string last_mounts;
+        std::string d;
+        for (const auto& m : G.mounts) d += (d.empty() ? "" : ", ") + m.path;
+        if (d != last_mounts) { LOG_INFO("storage", "mounts shown: %s", d.empty() ? "(none)" : d.c_str()); last_mounts = d; }
+    }
     sample("pressure",  [&] { G.psi      = parse_pressure();  });
     sample("snmp",      [&] { G.net_snmp = parse_snmp();      });
     sample("uptime",    [&] { G.up       = parse_uptime();    });
