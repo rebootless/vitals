@@ -273,6 +273,11 @@ Result check_fixture_processes() {
     const auto top = top_procs(parse("100 0"), parse("150 50"), 2.0, 100, 4);
     if (top.size() != 1 || top[0].name != "a) b" || top[0].rss_kib != 1024)
         return fail("parse_proc_stat_from: wrong name or rss");
+    if (top[0].state != 'S' || top[0].threads != 1)
+        return fail("parse_proc_stat_from: wrong state or threads");
+    std::istringstream cmdline(std::string("python3\0app.py\0", 15)), empty;
+    if (command_from(cmdline, "python3") != "python3 app.py" || command_from(empty, "kworker") != "[kworker]")
+        return fail("command_from: wrong command line");
     if (std::abs(top[0].cpu_pct - 50.0) > 0.01)
         return fail("top_procs: expected 50%, got " + std::to_string(top[0].cpu_pct));
     return ok();

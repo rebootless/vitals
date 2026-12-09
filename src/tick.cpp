@@ -72,6 +72,7 @@ void tick(Clock::time_point t_now, unsigned long long tick_count) {
         sample("processes", [&] { cur_procs = read_procs(); });
     G.procs      = top_procs(G.prev_procs, cur_procs, G.dt, sysconf(_SC_CLK_TCK), sysconf(_SC_PAGESIZE) / 1024);
     G.prev_procs = std::move(cur_procs);
+    sample("process details", [] { fill_details(G.procs); });
 
     G.panel_avail = panel_availability(G.mem, G.gpus, G.root_fs, cur_core, cur_net, cur_disk, therm, hwmon, G.fans);
     G.panel_avail[P_PROCESSES] = !G.procs.empty();
