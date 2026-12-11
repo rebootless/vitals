@@ -204,6 +204,19 @@ sudo ldconfig
 - CMake ≥ 3.21
 - Internet access (required to download Notcurses during setup)
 
+## 📝 Notes
+
+- Settings: `~/.config/vitals/config.conf`
+- Logs: `~/.config/vitals/MM-DD-YYYY_HH-MM-SS.log`
+- User themes: `~/.config/vitals/themes`
+- Bundled themes: `/usr/local/share/vitals/themes`
+
+> [!IMPORTANT]
+> `~/.config` is replaced by `$XDG_CONFIG_HOME` when it is set to an absolute path.
+
+> [!NOTE]
+> A new log file is created on every run. Log size and count are set in the settings menu.
+
 ## 📄 License
 
 <p align="center">
