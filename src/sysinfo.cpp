@@ -470,10 +470,6 @@ std::string parent_of(const std::string& dev) {
         std::string c = dev.substr(0, p);
         if (!c.empty()) return c;
     }
-    if (dev.size() > 6 && str_starts(dev, "mmcblk")) {
-        auto q = dev.rfind('p');
-        if (q != std::string::npos && q > 6) return dev.substr(0, q);
-    }
     return "";
 }
 
