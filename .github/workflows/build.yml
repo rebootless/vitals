@@ -65,7 +65,9 @@ jobs:
     - name: Install
       env:
         VITALS_ALLOW_ROOT: "1"
-      run: bash install.sh
+      run: |
+        git config --global --add safe.directory '*'
+        VITALS_REPO_URL="file://$GITHUB_WORKSPACE" bash install.sh
 
     - name: Verify install
       run: |
