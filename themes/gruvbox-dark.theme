@@ -1,7 +1,6 @@
 theme[NAME]="Gruvbox Dark"
 theme[BG]="#282828"
 theme[FG]="#ebdbb2"
-theme[FG_DIM]="#a89984"
 theme[BAR_EMPTY]="#504945"
 theme[BORDER]="#665c54"
 theme[MUTED]="#7c6f64"

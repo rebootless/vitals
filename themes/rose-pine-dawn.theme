@@ -1,7 +1,6 @@
 theme[NAME]="Rosé Pine Dawn"
 theme[BG]="#faf4ed"
 theme[FG]="#575279"
-theme[FG_DIM]="#6e6a86"
 theme[BAR_EMPTY]="#e0d8d0"
 theme[BORDER]="#d9d0c8"
 theme[MUTED]="#c9c0b8"

@@ -1,7 +1,6 @@
 theme[NAME]="Rosé Pine"
 theme[BG]="#191724"
 theme[FG]="#e0def4"
-theme[FG_DIM]="#908caa"
 theme[BAR_EMPTY]="#26233a"
 theme[BORDER]="#403d52"
 theme[MUTED]="#524f67"

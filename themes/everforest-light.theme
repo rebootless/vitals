@@ -1,7 +1,6 @@
 theme[NAME]="Everforest Light"
 theme[BG]="#f3efeb"
 theme[FG]="#5c6a5e"
-theme[FG_DIM]="#7a8779"
 theme[BAR_EMPTY]="#e6e2d8"
 theme[BORDER]="#d8d3c8"
 theme[MUTED]="#c9c4b8"

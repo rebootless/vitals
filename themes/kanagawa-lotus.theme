@@ -1,7 +1,6 @@
 theme[NAME]="Kanagawa Lotus"
 theme[BG]="#f2e9de"
 theme[FG]="#545464"
-theme[FG_DIM]="#43434f"
 theme[BAR_EMPTY]="#e5d9c0"
 theme[BORDER]="#d9cdb8"
 theme[MUTED]="#c8c093"

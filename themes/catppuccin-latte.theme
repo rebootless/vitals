@@ -1,7 +1,6 @@
 theme[NAME]="Catppuccin Latte"
 theme[BG]="#eff1f5"
 theme[FG]="#4c4f69"
-theme[FG_DIM]="#5c5f77"
 theme[BAR_EMPTY]="#dce0e8"
 theme[BORDER]="#cdd6f4"
 theme[MUTED]="#bcc3e0"

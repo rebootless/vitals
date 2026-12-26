@@ -1,7 +1,6 @@
 theme[NAME]="Catppuccin Macchiato"
 theme[BG]="#24273a"
 theme[FG]="#cad3f5"
-theme[FG_DIM]="#a5adcb"
 theme[BAR_EMPTY]="#494d64"
 theme[BORDER]="#5b5f7a"
 theme[MUTED]="#6e738d"

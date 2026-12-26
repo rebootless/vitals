@@ -21,7 +21,7 @@ const Theme& builtin_theme() {
         "Default",
         0x000000,
         0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff,
-        0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff,
+        0xffffff, 0xffffff, 0xffffff, 0xffffff, 0xffffff,
     };
     return t;
 }
@@ -34,7 +34,6 @@ struct Role {
 const Role ROLES[] = {
     { "BG",        &Theme::BG        },
     { "FG",        &Theme::FG        },
-    { "FG_DIM",    &Theme::FG_DIM    },
     { "BAR_EMPTY", &Theme::BAR_EMPTY },
     { "BORDER",    &Theme::BORDER    },
     { "MUTED",     &Theme::MUTED     },

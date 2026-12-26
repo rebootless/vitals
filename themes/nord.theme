@@ -1,7 +1,6 @@
 theme[NAME]="Nord"
 theme[BG]="#2e3440"
 theme[FG]="#d8dee9"
-theme[FG_DIM]="#aab0bf"
 theme[BAR_EMPTY]="#434c5e"
 theme[BORDER]="#4c566a"
 theme[MUTED]="#5e6779"

@@ -1,7 +1,6 @@
 theme[NAME]="Catppuccin Frappé"
 theme[BG]="#303446"
 theme[FG]="#c6d0f5"
-theme[FG_DIM]="#a3b0d0"
 theme[BAR_EMPTY]="#51576d"
 theme[BORDER]="#626880"
 theme[MUTED]="#737994"

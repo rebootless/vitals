@@ -1,7 +1,6 @@
 theme[NAME]="Oxocarbon Dark"
 theme[BG]="#161616"
 theme[FG]="#f2f2f2"
-theme[FG_DIM]="#b4b4b4"
 theme[BAR_EMPTY]="#262626"
 theme[BORDER]="#393939"
 theme[MUTED]="#525252"

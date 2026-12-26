@@ -1,7 +1,6 @@
 theme[NAME]="Tokyo Storm"
 theme[BG]="#24283b"
 theme[FG]="#c0caf5"
-theme[FG_DIM]="#9aa5ce"
 theme[BAR_EMPTY]="#3b4261"
 theme[BORDER]="#565f89"
 theme[MUTED]="#6c7399"

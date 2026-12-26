@@ -1,7 +1,6 @@
 theme[NAME]="Solarized Light"
 theme[BG]="#fdf6e3"
 theme[FG]="#657b83"
-theme[FG_DIM]="#839496"
 theme[BAR_EMPTY]="#eee8d5"
 theme[BORDER]="#93a1a1"
 theme[MUTED]="#839496"

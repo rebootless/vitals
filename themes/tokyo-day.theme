@@ -1,7 +1,6 @@
 theme[NAME]="Tokyo Day"
 theme[BG]="#e1e2e7"
 theme[FG]="#2a2f3a"
-theme[FG_DIM]="#545a6f"
 theme[BAR_EMPTY]="#d5d6db"
 theme[BORDER]="#c8c9ce"
 theme[MUTED]="#b9bac0"

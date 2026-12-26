@@ -1,7 +1,6 @@
 theme[NAME]="Catppuccin Mocha"
 theme[BG]="#1e1e2e"
 theme[FG]="#cdd6f4"
-theme[FG_DIM]="#a6adc8"
 theme[BAR_EMPTY]="#45475a"
 theme[BORDER]="#585b70"
 theme[MUTED]="#6c7086"

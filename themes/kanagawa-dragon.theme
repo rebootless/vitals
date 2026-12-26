@@ -1,7 +1,6 @@
 theme[NAME]="Kanagawa Dragon"
 theme[BG]="#181616"
 theme[FG]="#c8c093"
-theme[FG_DIM]="#a6a69c"
 theme[BAR_EMPTY]="#282727"
 theme[BORDER]="#393836"
 theme[MUTED]="#4c4b49"

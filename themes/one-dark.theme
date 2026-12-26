@@ -1,7 +1,6 @@
 theme[NAME]="One Dark"
 theme[BG]="#282c34"
 theme[FG]="#abb2bf"
-theme[FG_DIM]="#5c6370"
 theme[BAR_EMPTY]="#3e4451"
 theme[BORDER]="#4b5263"
 theme[MUTED]="#5c6370"

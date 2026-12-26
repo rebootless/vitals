@@ -1,7 +1,6 @@
 theme[NAME]="One Light"
 theme[BG]="#fafafa"
 theme[FG]="#383a42"
-theme[FG_DIM]="#696c77"
 theme[BAR_EMPTY]="#e5e5e6"
 theme[BORDER]="#dcdfe4"
 theme[MUTED]="#c2c2c3"

@@ -1,7 +1,6 @@
 theme[NAME]="Tokyo Night"
 theme[BG]="#1a1b26"
 theme[FG]="#c0caf5"
-theme[FG_DIM]="#9aa5ce"
 theme[BAR_EMPTY]="#2f3549"
 theme[BORDER]="#414868"
 theme[MUTED]="#565f89"

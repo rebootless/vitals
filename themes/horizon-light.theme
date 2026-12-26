@@ -1,7 +1,6 @@
 theme[NAME]="Horizon Light"
 theme[BG]="#faf4ed"
 theme[FG]="#4d4d4d"
-theme[FG_DIM]="#6b6b6b"
 theme[BAR_EMPTY]="#e8e3d8"
 theme[BORDER]="#d8d3c8"
 theme[MUTED]="#c8c3b8"

@@ -1,7 +1,6 @@
 theme[NAME]="Everforest Dark"
 theme[BG]="#2d353b"
 theme[FG]="#d3c6aa"
-theme[FG_DIM]="#859289"
 theme[BAR_EMPTY]="#475258"
 theme[BORDER]="#56635f"
 theme[MUTED]="#6a746e"

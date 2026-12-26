@@ -1,7 +1,6 @@
 theme[NAME]="Dracula"
 theme[BG]="#282a36"
 theme[FG]="#f8f8f2"
-theme[FG_DIM]="#b0b3c6"
 theme[BAR_EMPTY]="#44475a"
 theme[BORDER]="#565973"
 theme[MUTED]="#6272a4"

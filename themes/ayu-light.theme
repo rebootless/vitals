@@ -1,7 +1,6 @@
 theme[NAME]="Ayu Light"
 theme[BG]="#fafafa"
 theme[FG]="#5c6773"
-theme[FG_DIM]="#828b98"
 theme[BAR_EMPTY]="#e6e6e6"
 theme[BORDER]="#d9d9d9"
 theme[MUTED]="#c2c2c2"

@@ -1,7 +1,6 @@
 theme[NAME]="Tomorrow Night"
 theme[BG]="#1d1f21"
 theme[FG]="#c5c8c6"
-theme[FG_DIM]="#969896"
 theme[BAR_EMPTY]="#373b41"
 theme[BORDER]="#4a4d52"
 theme[MUTED]="#5e6268"

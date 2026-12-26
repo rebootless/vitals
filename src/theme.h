@@ -10,7 +10,6 @@ struct Theme {
     uint32_t BG;
 
     uint32_t FG;
-    uint32_t FG_DIM;
     uint32_t BAR_EMPTY;
     uint32_t BORDER;
     uint32_t MUTED;
