@@ -161,4 +161,4 @@ uptime                 parse_uptime_from(std::istream& in);
 loadavg                parse_loadavg_from(std::istream& in);
 systemuname            systemuname_from(const struct utsname& u);
 
-double millideg_to_celsius(unsigned long long raw_millidegrees);
+double millideg_to_celsius(long long raw_millidegrees);

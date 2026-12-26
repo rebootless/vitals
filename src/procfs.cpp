@@ -313,7 +313,7 @@ std::vector<diskstats> parse_diskstats() {
     return parse_diskstats_from(f);
 }
 
-double millideg_to_celsius(unsigned long long raw_millidegrees) {
+double millideg_to_celsius(long long raw_millidegrees) {
     return raw_millidegrees / 1000.0;
 }
 
@@ -334,7 +334,7 @@ std::vector<thermal> parse_thermal() {
         std::ifstream f(std::string(base) + "/" + name + "/temp");
         if (!f) continue;
 
-        unsigned long long raw = 0;
+        long long raw = 0;
         f >> raw;
         result.push_back({zone, millideg_to_celsius(raw)});
     }
