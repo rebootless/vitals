@@ -9,6 +9,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Linux-lightgrey?logo=linux&logoColor=white)](https://kernel.org)
 [![CMake](https://img.shields.io/badge/CMake-064F8C?logo=cmake)](https://cmake.org/)
 [![Notcurses](https://img.shields.io/badge/Notcurses-555?logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAMAAADXqc3KAAAAP1BMVEUAAAD///////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwlEnmAAAAEHRSTlMABvstUY9uss4AAAAAAAAAa/L5DwAAAJNJREFUeNptUVsOwzAIizEm3P/EI800rQl8tbH8wIzxG4x2AIgtCFh0wGLoBjAQOecF1L+bWTYy09bUB96E/W68lNwfSORlH5tj+c4McBGUcVK2TaDZj1FqfsT6BnBrdi+Oakk0rQBZWl0rdKVOj9WKHNRNiGRF88Nk1Q7WBXleEYhSqswXMFwMsktF6SE11/0v8ANdPQImejX+FwAAAABJRU5ErkJggg==)](https://github.com/dankamongmen/notcurses)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/rebootless/vitals/pulls)
 
 ### Supported Distros:
 
@@ -226,6 +227,18 @@ sudo ldconfig
 
 > [!NOTE]
 > A new log file is created on every run. Log size and count are set in the settings menu.
+
+## 🤝 Contributing
+
+Contributions are welcome!
+
+Vitals supports multiple Linux distributions, and testing every feature across all supported environments is difficult to manage alone.
+
+If you encounter a bug, compatibility issue, or unexpected behavior, please open an [Issue](https://github.com/rebootless/vitals/issues).
+
+Pull Requests are also welcome — whether they include bug fixes, improvements, new features, or testing on additional distributions.
+
+Every contribution helps make Vitals more reliable across different Linux environments.
 
 ## 📄 License
 
