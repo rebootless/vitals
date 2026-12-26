@@ -43,12 +43,22 @@
 </div>
 
 <p align="center">
+  <img src="showcase/demo-crop.gif" width="100%" alt="Demo">
+</p>
+
+<details>
+<summary align="center"><b>Gallery</b> <i>(click to expand)</i></summary>
+<br>
+
+<p align="center">
   <img src="screenshots/2026-08-06_06-39.png" width="100%" alt="Overview">
 </p>
 
 <p align="center">
   <img src="screenshots/2026-08-06_06-40.png" width="100%" alt="Settings">
 </p>
+
+</details>
 
 ## ⚡ Installation
 
