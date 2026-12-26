@@ -48,19 +48,18 @@ void discard_settings() {
 void save_settings() {
     const bool clear_logs = G.opt.clear_logs;
     if (G.opt.reset_settings) {
-        G.opt        = settings_from_config(Config{});
+        G.opt        = default_settings();
         G.tty_active = resolve_tty_active(G.opt.tty_force);
         LOG_INFO("ui", "settings reset to defaults");
     }
     G.opt.clear_logs = false;
 
-    const Config cfg = config_from_settings(G.opt);
-    save_config(cfg);
-    log_set_max_mb(cfg.log_size_mb);
-    log_set_keep(cfg.log_keep);
+    save_config(G.opt);
+    log_set_max_mb(G.opt.log_mb);
+    log_set_keep(G.opt.log_keep);
     if (clear_logs) log_clear();
     G.settings_open = false;
-    LOG_INFO("ui", "settings saved: %s", config_summary(cfg).c_str());
+    LOG_INFO("ui", "settings saved: %s", config_summary(G.opt).c_str());
 }
 
 // up/down changes the value of the focused group; dir is -1 for up, +1 for down

@@ -21,17 +21,31 @@ void read_int(int& out, const std::string& key, const std::string& val, int lo, 
     }
 }
 
+std::string theme_name(const Settings& s) { return all_themes()[static_cast<size_t>(s.theme_idx)].name; }
+const char* background(const Settings& s)    { return s.solid_bg ? "solid" : "transparent"; }
+const char* corners(const Settings& s)       { return s.rounded ? "rounded" : "square"; }
+const char* graph_style(const Settings& s)   { return s.braille ? "braille" : "sparkline"; }
+const char* storage_usage(const Settings& s) { return s.usage_size ? "size" : "bar"; }
+
+void set_theme(Settings& s, const std::string& name) { s.theme_idx = std::max(0, find_theme_index(name)); }
+
 }
 
-std::string config_summary(const Config& cfg) {
-    return "theme=" + cfg.theme_name + " background=" + cfg.bg_mode + " terminal=" + cfg.tty_mode +
-           " refresh=" + std::to_string(cfg.refresh_ms) + " log_size=" + std::to_string(cfg.log_size_mb) +
-           " log_keep=" + std::to_string(cfg.log_keep) + " corners=" + cfg.corners +
-           " graph=" + cfg.graph_style + " storage_usage=" + cfg.storage_usage + " mirroring=" + (cfg.symbol_mirroring ? "1" : "0");
+std::string config_summary(const Settings& s) {
+    return "theme=" + theme_name(s) + " background=" + background(s) + " terminal=" + tty_force_to_string(s.tty_force) +
+           " refresh=" + std::to_string(s.refresh_ms) + " log_size=" + std::to_string(s.log_mb) +
+           " log_keep=" + std::to_string(s.log_keep) + " corners=" + corners(s) +
+           " graph=" + graph_style(s) + " storage_usage=" + storage_usage(s) + " mirroring=" + (s.mirror ? "1" : "0");
 }
 
-Config load_config() {
-    Config cfg{};
+Settings default_settings() {
+    Settings s;
+    set_theme(s, DEFAULT_THEME);
+    return s;
+}
+
+Settings load_config() {
+    Settings cfg = default_settings();
 
     std::string path = config_path();
     if (path.empty()) {
@@ -61,19 +75,19 @@ Config load_config() {
         std::string key = str_trim(line.substr(0, eq));
         std::string val = str_trim(line.substr(eq + 1));
         const int panel = str_starts(key, "panel_") ? panel_index(key.substr(6)) : -1;
-        if (key == "theme")           cfg.theme_name = val;
-        else if (key == "background") cfg.bg_mode    = val;
-        else if (key == "terminal")   cfg.tty_mode    = val;
-        else if (key == "corners")    cfg.corners     = val;
-        else if (key == "graph_style") cfg.graph_style = val;
-        else if (key == "symbol_mirroring") cfg.symbol_mirroring = (val == "true");
-        else if (key == "storage_usage") cfg.storage_usage = val;
+        if (key == "theme")           set_theme(cfg, val);
+        else if (key == "background") cfg.solid_bg   = (val == "solid");
+        else if (key == "terminal")   cfg.tty_force   = tty_force_from_string(val);
+        else if (key == "corners")    cfg.rounded     = (val == "rounded");
+        else if (key == "graph_style") cfg.braille     = (val == "braille");
+        else if (key == "symbol_mirroring") cfg.mirror     = (val == "true");
+        else if (key == "storage_usage") cfg.usage_size    = (val == "size");
         else if (panel >= 0) {
             if (!mode_from_string(val, cfg.panels[static_cast<size_t>(panel)]))
                 LOG_WARN("config", "line %d: invalid value \"%s\" for %s", lineno, val.c_str(), key.c_str());
         }
         else if (key == "refresh_ms")  read_int(cfg.refresh_ms,  key, val, 100, 60000, lineno);
-        else if (key == "log_size_mb") read_int(cfg.log_size_mb, key, val, 2, 1024, lineno);
+        else if (key == "log_size_mb") read_int(cfg.log_mb,      key, val, 2, 1024, lineno);
         else if (key == "log_keep")    read_int(cfg.log_keep,    key, val, 1, 50, lineno);
         else {
             LOG_WARN("config", "line %d: unknown key \"%s\"", lineno, key.c_str());
@@ -83,40 +97,7 @@ Config load_config() {
     return cfg;
 }
 
-Settings settings_from_config(const Config& cfg) {
-    Settings s;
-    const int ti = find_theme_index(cfg.theme_name);
-    s.theme_idx  = ti >= 0 ? ti : 0;
-    s.solid_bg   = (cfg.bg_mode == "solid");
-    s.tty_force  = tty_force_from_string(cfg.tty_mode);
-    s.refresh_ms = cfg.refresh_ms;
-    s.log_mb     = cfg.log_size_mb;
-    s.log_keep   = cfg.log_keep;
-    s.rounded    = (cfg.corners == "rounded");
-    s.braille    = (cfg.graph_style == "braille");
-    s.mirror     = cfg.symbol_mirroring;
-    s.usage_size = (cfg.storage_usage == "size");
-    s.panels     = cfg.panels;
-    return s;
-}
-
-Config config_from_settings(const Settings& s) {
-    Config cfg;
-    cfg.theme_name       = all_themes()[static_cast<size_t>(s.theme_idx)].name;
-    cfg.bg_mode          = s.solid_bg ? "solid" : "transparent";
-    cfg.tty_mode         = tty_force_to_string(s.tty_force);
-    cfg.refresh_ms       = s.refresh_ms;
-    cfg.log_size_mb      = s.log_mb;
-    cfg.log_keep         = s.log_keep;
-    cfg.corners          = s.rounded ? "rounded" : "square";
-    cfg.graph_style      = s.braille ? "braille" : "sparkline";
-    cfg.symbol_mirroring = s.mirror;
-    cfg.storage_usage    = s.usage_size ? "size" : "bar";
-    cfg.panels           = s.panels;
-    return cfg;
-}
-
-void save_config(const Config& cfg) {
+void save_config(const Settings& cfg) {
     std::string dir = config_dir();
     if (dir.empty()) {
         LOG_WARN("config", "settings not saved: no config directory");
@@ -140,16 +121,16 @@ void save_config(const Config& cfg) {
             return;
         }
 
-        f << "theme=" << cfg.theme_name << "\n";
-        f << "background=" << cfg.bg_mode << "\n";
-        f << "terminal=" << cfg.tty_mode << "\n";
+        f << "theme=" << theme_name(cfg) << "\n";
+        f << "background=" << background(cfg) << "\n";
+        f << "terminal=" << tty_force_to_string(cfg.tty_force) << "\n";
         f << "refresh_ms=" << cfg.refresh_ms << "\n";
-        f << "log_size_mb=" << cfg.log_size_mb << "\n";
+        f << "log_size_mb=" << cfg.log_mb << "\n";
         f << "log_keep=" << cfg.log_keep << "\n";
-        f << "corners=" << cfg.corners << "\n";
-        f << "graph_style=" << cfg.graph_style << "\n";
-        f << "symbol_mirroring=" << (cfg.symbol_mirroring ? "true" : "false") << "\n";
-        f << "storage_usage=" << cfg.storage_usage << "\n";
+        f << "corners=" << corners(cfg) << "\n";
+        f << "graph_style=" << graph_style(cfg) << "\n";
+        f << "symbol_mirroring=" << (cfg.mirror ? "true" : "false") << "\n";
+        f << "storage_usage=" << storage_usage(cfg) << "\n";
         for (int i = 0; i < PANEL_N; ++i)
             f << "panel_" << PANELS[i].key << "=" << mode_name(cfg.panels[static_cast<size_t>(i)]) << "\n";
 

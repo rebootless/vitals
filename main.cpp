@@ -79,7 +79,7 @@ int main(int argc, char** argv) {
     ncplane_set_bg_default(n);
 
     con_stage("config");
-    G.opt        = settings_from_config(load_config());
+    G.opt        = load_config();
     log_set_max_mb(G.opt.log_mb);
     log_set_keep(G.opt.log_keep);
     G.tty_active = resolve_tty_active(G.opt.tty_force);
