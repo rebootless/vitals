@@ -15,10 +15,6 @@
 #include <tuple>
 #include <vector>
 
-// two adjacent literals keep \xb0 from absorbing the following C
-#define DEG_C "\xc2\xb0" "C"
-#define DEG   "\xc2\xb0"
-
 using ull   = unsigned long long;
 using Clock = std::chrono::steady_clock;
 
