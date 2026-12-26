@@ -188,8 +188,7 @@ void panel_thermal(ncplane* n, int y, int x, int h, int w,
 
         for (size_t i = 0; i < g.items.size() && row < iy + ih - 1; ++i) {
             const bool last = (i + 1 == g.items.size());
-            const std::string prefix = last ? "\xe2\x94\x94\xe2\x94\x80"
-                                            : "\xe2\x94\x9c\xe2\x94\x80";
+            const std::string prefix = glyph_branch(last);
             const auto& it = g.items[i];
             draw_temp_row(row++, prefix + it.label, it.temp, it.row_hi, it.row_crit);
         }

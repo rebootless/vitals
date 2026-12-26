@@ -101,7 +101,7 @@ void draw_scrollbar(ncplane* n, int x, int y, int h, int top, int vis, int total
     for (int i = 0; i < h; ++i) {
         const bool on = (i >= pos && i < pos + thumb);
         nc_set(n, on ? theme().LABEL : theme().BORDER, NCSTYLE_NONE);
-        ncplane_putstr_yx(n, y + i, x, on ? "\xe2\x96\x88" : "\xe2\x96\x91");
+        ncplane_putstr_yx(n, y + i, x, glyph_scroll(on));
     }
 }
 
@@ -158,7 +158,7 @@ void panel_settings(ncplane* n, int rows, int cols) {
     if (!two_cols) return;
 
     nc_set(n, theme().BORDER, NCSTYLE_NONE);
-    for (int r = 0; r < ih; ++r) ncplane_putstr_yx(n, iy + r, ix + left_w, "\xe2\x94\x82");
+    for (int r = 0; r < ih; ++r) ncplane_putstr_yx(n, iy + r, ix + left_w, glyph_vline());
 
     // ---- right: blocks ----
     const int vis    = ih;

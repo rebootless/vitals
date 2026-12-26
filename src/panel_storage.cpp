@@ -1,4 +1,5 @@
 #include "panels.h"
+#include "draw_tty.h"
 
 int storage_height(const std::vector<diskstats>& disks) {
     int devices = 0;
@@ -141,8 +142,7 @@ void panel_storage(ncplane* n, int y, int x, int h, int w,
         for (size_t ci = 0; ci < children.size(); ++ci) {
             if (row >= iy + ih) break;
             bool last = (ci == children.size() - 1);
-            disk_row(last ? "\xe2\x94\x94\xe2\x94\x80"
-                          : "\xe2\x94\x9c\xe2\x94\x80",
+            disk_row(glyph_branch(last),
                      *children[ci]);
         }
     }
