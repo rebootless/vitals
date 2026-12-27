@@ -87,7 +87,7 @@ jobs:
         run: |
           docker run --rm -v "$PWD/dist:/dist:ro" ${{ matrix.image }} sh -euc '
             if   command -v apt-get >/dev/null; then dpkg -i /dist/*.deb
-            elif command -v rpm >/dev/null && ! command -v pacman >/dev/null; then rpm -i /dist/*.rpm
+            elif command -v rpm >/dev/null && ! command -v pacman >/dev/null; then rpm -i --nosignature /dist/*.rpm
             else tar -xzf /dist/*.tar.gz -C / --strip-components=1
             fi
             vitals --version
