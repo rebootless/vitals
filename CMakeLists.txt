@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)  # notcurses requires 3.21
 
-project(vitals VERSION 1.6.7 LANGUAGES CXX)
+project(vitals VERSION 1.6.8 LANGUAGES CXX) # Release: bump VERSION (X.Y.Z, must match ./release.sh argument)
 
 include(GNUInstallDirs)
 
