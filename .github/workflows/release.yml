@@ -1,0 +1,114 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:  # manual run: build and verify, publish nothing
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { arch: x86_64,  runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check that the tag matches the project version
+        if: github.ref_type == 'tag'
+        run: grep -q "^project(vitals VERSION ${GITHUB_REF_NAME#v} " CMakeLists.txt
+
+      - name: Build a static binary (musl)
+        run: |
+          git clone --depth 1 --branch "$(sed -n 's/^NOTCURSES_VERSION="\(.*\)"/\1/p' setup.sh)" \
+            https://github.com/dankamongmen/notcurses.git
+          docker run --rm -v "$PWD:$PWD" -w "$PWD" alpine:3.22 sh -euc '
+            apk add --no-cache build-base cmake linux-headers \
+              ncurses-dev ncurses-static libunistring-dev libunistring-static zlib-dev zlib-static
+            cmake -B build -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_EXE_LINKER_FLAGS=-static \
+              -DZLIB_USE_STATIC_LIBS=ON -Dunistring=/usr/lib/libunistring.a
+            cmake --build build -j"$(nproc)"
+            DESTDIR="$PWD/stage" cmake --install build --strip
+          '
+          sudo chown -R "$USER" build
+
+      - name: Package
+        run: |
+          cd build
+          # package the staged files only: the build tree belongs to the container's CMake
+          cpack -G "TGZ;DEB;RPM" -D CPACK_INSTALL_CMAKE_PROJECTS= \
+            -D "CPACK_INSTALLED_DIRECTORIES=$GITHUB_WORKSPACE/stage/usr;."
+          mkdir ../dist
+          cp vitals-linux-*.{tar.gz,deb,rpm} ../dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.arch }}
+          path: dist/
+
+  verify:
+    name: Verify ${{ matrix.name }}
+    needs: build
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:  # same list as build.yml
+          - { name: "Debian 12 (Bookworm)",     image: "debian:12" }
+          - { name: "Debian 13 (Trixie)",       image: "debian:13" }
+          - { name: "Ubuntu 22.04 (Jammy)",     image: "ubuntu:22.04" }
+          - { name: "Ubuntu 24.04 (Noble)",     image: "ubuntu:24.04" }
+          - { name: "Ubuntu 26.04 (Resolute)",  image: "ubuntu:26.04" }
+          - { name: "Fedora 43",                image: "fedora:43" }
+          - { name: "Fedora 44",                image: "fedora:44" }
+          - { name: "Fedora 45",                image: "fedora:45" }
+          - { name: "AlmaLinux 8 (RHEL 8)",     image: "almalinux:8" }
+          - { name: "AlmaLinux 9 (RHEL 9)",     image: "almalinux:9" }
+          - { name: "AlmaLinux 10 (RHEL 10)",   image: "almalinux:10" }
+          - { name: "Rocky Linux 8 (RHEL 8)",   image: "rockylinux/rockylinux:8" }
+          - { name: "Rocky Linux 9 (RHEL 9)",   image: "rockylinux/rockylinux:9" }
+          - { name: "Rocky Linux 10 (RHEL 10)", image: "rockylinux/rockylinux:10" }
+          - { name: "openSUSE Tumbleweed",      image: "opensuse/tumbleweed:latest" }
+          - { name: "openSUSE Leap 16.0",       image: "opensuse/leap:16.0" }
+          - { name: "Arch Linux",               image: "archlinux:latest" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-x86_64
+          path: dist
+
+      - name: Install the package and self-test
+        run: |
+          docker run --rm -v "$PWD/dist:/dist:ro" ${{ matrix.image }} sh -euc '
+            if   command -v apt-get >/dev/null; then dpkg -i /dist/*.deb
+            elif command -v rpm >/dev/null && ! command -v pacman >/dev/null; then rpm -i /dist/*.rpm
+            else tar -xzf /dist/*.tar.gz -C / --strip-components=1
+            fi
+            vitals --version
+            vitals --self-test
+          '
+
+  publish:
+    if: github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum vitals-* > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes

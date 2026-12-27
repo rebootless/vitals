@@ -105,3 +105,18 @@ install(DIRECTORY themes/
     DESTINATION ${CMAKE_INSTALL_DATADIR}/vitals/themes
     FILES_MATCHING PATTERN "*.theme"
 )
+
+# release packages:
+# .tar.gz
+# .deb
+# .rpm
+set(CPACK_PACKAGE_CONTACT "rebootless <https://github.com/rebootless/vitals>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Terminal resource monitor for Linux")
+# cpack runs outside the build container: don't rely on CMake's default template paths
+file(WRITE ${CMAKE_BINARY_DIR}/description.txt "${CPACK_PACKAGE_DESCRIPTION_SUMMARY}\n")
+set(CPACK_PACKAGE_DESCRIPTION_FILE ${CMAKE_BINARY_DIR}/description.txt)
+set(CPACK_PACKAGING_INSTALL_PREFIX /usr)
+set(CPACK_PACKAGE_FILE_NAME "vitals-linux-${CMAKE_SYSTEM_PROCESSOR}")
+set(CPACK_STRIP_FILES ON)
+set(CPACK_RPM_PACKAGE_LICENSE "GPL-3.0-only")
+include(CPack)
