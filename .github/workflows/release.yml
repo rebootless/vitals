@@ -42,7 +42,8 @@ jobs:
           cd build
           # package the staged files only: the build tree belongs to the container's CMake
           cpack -G "TGZ;DEB;RPM" -D CPACK_INSTALL_CMAKE_PROJECTS= \
-            -D "CPACK_INSTALLED_DIRECTORIES=$GITHUB_WORKSPACE/stage/usr;."
+            -D CPACK_PACKAGING_INSTALL_PREFIX=/ \
+            -D "CPACK_INSTALLED_DIRECTORIES=$GITHUB_WORKSPACE/stage;."
           mkdir ../dist
           cp vitals-linux-*.{tar.gz,deb,rpm} ../dist/
 
