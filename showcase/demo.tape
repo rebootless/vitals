@@ -1,5 +1,7 @@
-Output demo.gif
+# Output demo.gif
+Output demo-crop.gif
 
+Set Theme { "background": "#2e3440", "foreground": "#d8dee9" }
 Set Shell bash
 Set Width 1920
 Set Height 1080
@@ -20,9 +22,11 @@ Sleep 4s
 # Settings
 Escape
 Sleep 1s
-Up
+Down
 Sleep 1.2s
-Up
+Down
+Sleep 1.2s
+Down
 Sleep 1.2s
 
 # Background -> Corners -> Graph style
