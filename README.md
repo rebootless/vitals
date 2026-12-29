@@ -63,9 +63,53 @@
 
 ## ⚡ Installation
 
+Prebuilt packages for `x86_64` and `aarch64`.
+
+> [!IMPORTANT]
+> Installed from source? Run the uninstaller first: `/usr/local/bin` takes precedence over packages.
+
+**Debian / Ubuntu**
+
+```bash
+curl -fLO "https://github.com/rebootless/vitals/releases/latest/download/vitals-linux-$(uname -m).deb" && sudo apt install "./vitals-linux-$(uname -m).deb"
+```
+
+**Fedora / AlmaLinux / Rocky Linux**
+
+```bash
+sudo dnf install "https://github.com/rebootless/vitals/releases/latest/download/vitals-linux-$(uname -m).rpm"
+```
+
+**openSUSE**
+
+```bash
+sudo zypper install --allow-unsigned-rpm "https://github.com/rebootless/vitals/releases/latest/download/vitals-linux-$(uname -m).rpm"
+```
+
+**Arch Linux and others**
+
+```bash
+curl -fsSL "https://github.com/rebootless/vitals/releases/latest/download/vitals-linux-$(uname -m).tar.gz" | sudo tar -xz -C / --strip-components=1
+```
+
+<details>
+<summary align="center"><b>Uninstall Packages</b> <i>(click to expand)</i></summary>
+
+```bash
+sudo apt remove vitals                          # Debian / Ubuntu
+sudo dnf remove vitals                          # Fedora / AlmaLinux / Rocky Linux
+sudo zypper remove vitals                       # openSUSE
+sudo rm -rf /usr/bin/vitals /usr/share/vitals   # tar.gz
+```
+
+</details>
+
+<details>
+<summary align="center"><b>Install from Source</b> <i>(click to expand)</i></summary>
+
 ### Quick Install
 
-Install the latest version with a single command:
+Build and install the latest version with a single command:
 
 ```bash
 bash <(curl -fsSL https://raw.githubusercontent.com/rebootless/vitals/main/install.sh)
@@ -95,40 +139,7 @@ The uninstaller:
 - Removes `/usr/local/share/vitals` if it is empty
 - Asks before deleting your saved configuration and themes at `~/.config/vitals` (or `$XDG_CONFIG_HOME/vitals` when configured)
 
-<details>
-<summary align="center"><b>Build from Source</b> <i>(click to expand)</i></summary>
-
-Clone the repository:
-
-```bash
-git clone https://github.com/rebootless/vitals.git
-cd vitals
-```
-
-Prepare the build environment:
-
-```bash
-chmod +x setup.sh
-./setup.sh
-```
-
-Build:
-
-```bash
-chmod +x build.sh
-./build.sh
-```
-
-Install:
-
-```bash
-sudo cmake --install build
-```
-
-</details>
-
-<details>
-<summary align="center"><b>Run Without Installing</b> <i>(click to expand)</i></summary>
+### Manual Build
 
 ```bash
 git clone https://github.com/rebootless/vitals.git
@@ -138,6 +149,14 @@ chmod +x setup.sh build.sh
 ./setup.sh
 ./build.sh
 
+sudo cmake --install build
+```
+
+### Run Without Installing
+
+Same as above, but skip the install step and run:
+
+```bash
 ./build/vitals
 ```
 
@@ -210,17 +229,20 @@ sudo ldconfig
 ## 📋 Requirements
 
 - Linux (kernel ≥ 4.x)
-- Bash 4.0+
-- GCC or Clang with C++20 support
-- CMake ≥ 3.21
-- Internet access (required to download Notcurses during setup)
+- Prebuilt packages need nothing else. Building from source also needs:
+  - Bash 4.0+
+  - GCC or Clang with C++20 support
+  - CMake ≥ 3.21
+  - Internet access (required to download Notcurses during setup)
 
 ## 📝 Notes
 
 - Settings: `~/.config/vitals/config.conf`
 - Logs: `~/.config/vitals/MM-DD-YYYY_HH-MM-SS.log`
 - User themes: `~/.config/vitals/themes`
-- Bundled themes: `/usr/local/share/vitals/themes`
+- Bundled themes:
+  - Packages: `/usr/share/vitals/themes`
+  - Source install: `/usr/local/share/vitals/themes`
 
 > [!IMPORTANT]
 > `~/.config` is replaced by `$XDG_CONFIG_HOME` when it is set to an absolute path.
